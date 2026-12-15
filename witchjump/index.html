@@ -1,0 +1,267 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Witch Jump Puzzle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: a moonlit road of stepping stones across the page; controls for each witch under it; the secret of the stones revealed below. Single dark look by choice (it's nighttime). */
+:root{
+  --night:#151a33; --panel:#20284a; --panel-2:#2b3460; --line:#46508a;
+  --ink:#f1f2fd; --muted:#aeb4dc; --moon:#f7e6a8;
+  --kat:#a77bff; --mar:#4fd1a5;
+  --stoneA:#ff9a4d; --stoneB:#6f8dff; --stone:#5a628f;
+  --good:#7ee0ad; --oops:#ff7a93;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px;
+  background-image:radial-gradient(circle at 10% 5%, rgba(247,230,168,.16) 0 55px, transparent 56px),
+                   radial-gradient(1.5px 1.5px at 70% 8%, var(--moon) 50%, transparent 51%),
+                   radial-gradient(1px 1px at 85% 18%, var(--moon) 50%, transparent 51%),
+                   radial-gradient(1.5px 1.5px at 35% 14%, var(--moon) 50%, transparent 51%);
+  background-repeat:no-repeat}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1.05;margin:0;color:var(--moon);text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:1.45rem;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.lede{color:var(--muted);max-width:62ch}
+.k{color:var(--kat);font-weight:800} .m{color:var(--mar);font-weight:800}
+.card{background:var(--panel);border-radius:24px;padding:18px 20px;display:grid;gap:14px;border:2px solid var(--line)}
+
+/* road */
+.road-scroll{overflow-x:auto;padding-bottom:4px}
+.road{position:relative;min-width:520px;height:150px;margin:0 14px}
+.ground{position:absolute;left:-14px;right:-14px;bottom:30px;height:14px;border-radius:7px;background:var(--panel-2)}
+.stones{position:absolute;inset:auto 0 26px 0;height:22px}
+.st{position:absolute;bottom:0;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--stone);border:3px solid var(--night);transition:background .4s}
+.colors .st.even{background:var(--stoneB)} .colors .st.odd{background:var(--stoneA)}
+.st.meet{box-shadow:0 0 0 4px var(--moon)}
+.ticks{position:absolute;left:0;right:0;bottom:0;height:20px;font-size:.7rem;color:var(--muted);font-weight:700}
+.ticks span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.witch{position:absolute;bottom:50px;width:40px;margin-left:-20px;display:flex;flex-direction:column;align-items:center;transition:left .55s ease-in-out}
+.witch .hat{width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:30px solid var(--wc);position:relative}
+.witch .hat::after{content:"";position:absolute;left:-22px;top:28px;width:44px;height:6px;border-radius:3px;background:var(--wc)}
+.witch .face{margin-top:6px;width:30px;height:30px;border-radius:50%;background:var(--wc);color:var(--night);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.05rem}
+.witch.hop{animation:hop .55s ease-in-out}
+.witch.up{bottom:96px}
+@keyframes hop{50%{transform:translateY(-34px)}}
+.witch.kat{--wc:var(--kat)} .witch.mar{--wc:var(--mar)}
+
+.gap{display:flex;justify-content:center;gap:10px;align-items:baseline;flex-wrap:wrap}
+.gap .n{font-family:var(--display);font-weight:800;font-size:2.2rem;color:var(--moon);font-variant-numeric:tabular-nums;line-height:1}
+.history{text-align:center;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;min-height:1.5em}
+
+/* controls */
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ctrl{background:var(--panel-2);border-radius:18px;padding:12px;display:grid;gap:8px;justify-items:center;min-width:0}
+.ctrl .name{font-weight:800}
+.dirs{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.dirb{font-family:var(--display);font-weight:800;font-size:1.1rem;border-radius:14px;border:3px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px}
+.dirb[aria-pressed="true"]{background:var(--wc);border-color:var(--wc);color:var(--night)}
+.dirb:disabled{opacity:.3;cursor:not-allowed}
+.ctrl.kat{--wc:var(--kat)} .ctrl.mar{--wc:var(--mar)}
+.btn{font-family:var(--display);font-weight:800;font-size:1.25rem;border:0;border-radius:16px;padding:12px 26px;
+  background:var(--moon);color:var(--night);box-shadow:0 5px 0 #b9a45f}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b9a45f}
+.btn:disabled{opacity:.5}
+.btn.quiet{background:transparent;color:var(--muted);box-shadow:none;border:2px solid var(--line);font-size:1rem;padding:8px 16px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.msg{text-align:center;font-weight:800;min-height:1.5em}
+
+/* secret */
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-weight:700}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+.q{display:grid;gap:10px}
+.q .say{font-weight:700;font-size:1.08rem}
+.pick{font-family:var(--display);font-weight:800;font-size:1.15rem;border:0;border-radius:14px;padding:10px 18px;background:var(--panel-2);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.pick.right{background:var(--good);color:var(--night)}
+.pick.wrong{background:var(--oops);color:var(--night);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{font-weight:800;min-height:1.4em}
+.fb.good{color:var(--good)} .fb.oops{color:var(--oops)}
+.answer{background:var(--panel-2);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
+.answer .big{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--moon);line-height:1.1}
+details{color:var(--muted)}
+details summary{cursor:pointer;font-weight:800;color:var(--ink)}
+details p{margin-top:6px;max-width:64ch}
+@media (max-width:520px){.ctrls{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Witch Jump Puzzle</h1>
+    <p class="lede"><span class="k">Katrina</span> and <span class="m">Marina</span> sit on a road, <b>15 meters apart</b>. They always jump at the same time. Every jump is <b>3 meters</b>, left or right. Can they ever land on the same spot? Try it!</p>
+  </header>
+
+  <section class="card" aria-label="The road">
+    <div class="road-scroll"><div class="road" id="road">
+      <div class="ground"></div>
+      <div class="stones" id="stones"></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="witch kat" id="wk"><div class="hat"></div><div class="face">K</div></div>
+      <div class="witch mar" id="wm"><div class="hat"></div><div class="face">M</div></div>
+    </div></div>
+    <div class="gap"><span>Distance between them:</span><span class="n" id="dist">15</span><span>meters</span></div>
+    <p class="history" id="hist">15</p>
+
+    <div class="ctrls">
+      <div class="ctrl kat"><span class="name k">Katrina jumps…</span>
+        <div class="dirs"><button class="dirb" id="kL" aria-pressed="false">← left</button><button class="dirb" id="kR" aria-pressed="true">right →</button></div></div>
+      <div class="ctrl mar"><span class="name m">Marina jumps…</span>
+        <div class="dirs"><button class="dirb" id="mL" aria-pressed="true">← left</button><button class="dirb" id="mR" aria-pressed="false">right →</button></div></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="jump">Jump!</button>
+      <button class="btn quiet" id="reset">Back to start</button>
+    </div>
+    <p class="msg" id="msg">Pick a direction for each witch, then press Jump.</p>
+  </section>
+
+  <section class="card" id="secret" aria-label="The secret of the stones">
+    <h2>The secret of the stones</h2>
+    <p>The witches can only land on stones that are 3 meters apart. Let's paint them in two colors, taking turns: orange, blue, orange, blue…</p>
+    <div class="row"><button class="btn" id="paint">Paint the stones</button></div>
+    <div class="legend" id="legend" hidden>
+      <span><span class="sw" style="background:var(--stoneA)"></span>orange stone</span>
+      <span><span class="sw" style="background:var(--stoneB)"></span>blue stone</span>
+    </div>
+    <div id="quiz" class="q" hidden></div>
+  </section>
+</div>
+
+<script>
+const N=15;           // stones 0..15, 3 m apart (a 45 m road)
+const START={k:5,m:10};
+let k=START.k,m=START.m,dirK=1,dirM=-1,jumps=0,hist=[15],busy=false;
+const $=id=>document.getElementById(id);
+
+function buildRoad(){
+  let s="",t="";
+  for(let i=0;i<=N;i++){
+    const left=(i/N*100)+"%";
+    s+=`<span class="st ${i%2?"odd":"even"}" data-i="${i}" style="left:${left}"></span>`;
+    t+=`<span style="left:${left}">${i*3}</span>`;
+  }
+  $("stones").innerHTML=s;$("ticks").innerHTML=t+`<span style="left:100%;transform:translateX(-10%);opacity:0"></span>`;
+}
+function place(hop){
+  const wk=$("wk"),wm=$("wm");
+  wk.style.left=(k/N*100)+"%";wm.style.left=(m/N*100)+"%";
+  wm.classList.toggle("up",k===m);
+  if(hop){[wk,wm].forEach(w=>{w.classList.remove("hop");void w.offsetWidth;w.classList.add("hop");});}
+  const d=Math.abs(k-m)*3;
+  $("dist").textContent=d;
+  $("hist").textContent=hist.join(" → ");
+  syncDirs();
+}
+function syncDirs(){
+  const set=(L,R,pos,dir)=>{
+    $(L).disabled=pos===0;$(R).disabled=pos===N;
+    $(L).setAttribute("aria-pressed",dir<0);$(R).setAttribute("aria-pressed",dir>0);
+  };
+  if(k===0)dirK=1; if(k===N)dirK=-1; if(m===0)dirM=1; if(m===N)dirM=-1;
+  set("kL","kR",k,dirK);set("mL","mR",m,dirM);
+}
+$("kL").onclick=()=>{dirK=-1;syncDirs();};$("kR").onclick=()=>{dirK=1;syncDirs();};
+$("mL").onclick=()=>{dirM=-1;syncDirs();};$("mR").onclick=()=>{dirM=1;syncDirs();};
+
+const tips=[
+  "Look at the distance. How did it change?",
+  "Jumping the same way keeps the distance the same.",
+  "Jumping toward each other makes the distance 6 smaller.",
+  "Jumping apart makes the distance 6 bigger.",
+  "Can you make the distance 0? Keep trying…",
+  "Hmm, tricky! Check out the secret of the stones below."
+];
+$("jump").onclick=()=>{
+  if(busy)return;busy=true;
+  k+=dirK;m+=dirM;jumps++;
+  hist.push(Math.abs(k-m)*3); if(hist.length>9)hist=["…",...hist.slice(-8)];
+  place(true);
+  const d=Math.abs(k-m)*3;
+  $("msg").textContent = d===0 ? "They met!" :
+    d===3 ? `So close! Only 3 meters apart. Jump ${jumps}.` :
+    `Jump ${jumps}. ${tips[Math.min(jumps-1,tips.length-1)]}`;
+  setTimeout(()=>busy=false,560);
+};
+$("reset").onclick=()=>{k=START.k;m=START.m;dirK=1;dirM=-1;jumps=0;hist=[15];place(false);$("msg").textContent="Back at the start: 15 meters apart.";};
+
+/* secret quiz */
+const QS=[
+  {say:`Look at the road. What color is <span class="k">Katrina's</span> stone, and what color is <span class="m">Marina's</span>?`,
+   opts:["Both orange","Both blue","Different colors"],ans:2,
+   ok:"Right! One witch is on orange and the other is on blue.",no:"Look again at the stone under each witch."},
+  {say:`Every jump is 3 meters, so it goes to the very next stone. If a witch is on orange and jumps, what color does she land on?`,
+   opts:["Orange","Blue"],ans:1,
+   ok:"Yes! Every jump switches the color.",no:"The stones take turns: orange, blue, orange… Try a jump above and watch."},
+  {say:`They always jump together, so <b>both</b> switch colors every time. They start on different colors. After a jump?`,
+   opts:["Same color","Still different colors"],ans:1,
+   ok:"Yes! They swap, but they are still on different colors.",no:"Orange becomes blue, and blue becomes orange. Different again!"},
+  {say:`So, can Katrina and Marina ever land on the same stone?`,
+   opts:["Yes","No"],ans:1,ok:"",no:"To share a stone, they would need the same color. Can that happen?"}
+];
+let qi=0;
+$("paint").onclick=()=>{
+  $("road").classList.add("colors");$("legend").hidden=false;$("paint").hidden=true;
+  $("quiz").hidden=false;showQ();
+  $("road").scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(()=>$("secret").scrollIntoView({behavior:"smooth",block:"start"}),1200);
+};
+function showQ(){
+  const Q=QS[qi];
+  if(!Q)return done();
+  $("quiz").innerHTML=`<p class="say">${Q.say}</p><div class="row" style="justify-content:flex-start">${
+    Q.opts.map((o,i)=>`<button class="pick" data-i="${i}">${o}</button>`).join("")}</div><p class="fb" id="qfb"></p>`;
+  document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,fb=$("qfb");
+    if(i===Q.ans){b.classList.add("right");fb.className="fb good";fb.textContent=Q.ok;
+      document.querySelectorAll(".pick").forEach(x=>x.disabled=true);
+      setTimeout(()=>{qi++;showQ();},Q.ok?1500:300);}
+    else{b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");fb.className="fb oops";fb.textContent=Q.no;}
+  });
+}
+function done(){
+  $("quiz").innerHTML=`<div class="answer">
+    <p class="big">No, they can never meet.</p>
+    <p>Katrina starts on an orange stone and Marina on a blue one. Each jump lands on the next stone, so both switch colors at the same time. One is always on orange while the other is on blue. Two witches on different colors can't be on the same stone!</p>
+    <p>Watch the distance too: it can only go down by 6 (toward each other), up by 6 (apart), or stay the same. From 15 it goes 15 → 9 → 3, and the next step down would be −3. It hops right over 0, so they leap past each other instead of meeting.</p>
+  </div>
+  <details><summary>For grown-ups</summary>
+    <p>Each jump changes the distance by −6, 0, or +6, so the distance is always 15 plus a multiple of 6. Every such number is odd (15 − 6·k), and 0 is even, so the distance is never 0. The stone colors are the same idea: a witch's position in units of 3 meters switches between odd and even on every jump, and the two witches start with opposite parity.</p>
+  </details>
+  <div class="row" style="justify-content:flex-start"><button class="btn quiet" id="again">Ask the questions again</button></div>`;
+  $("again").onclick=()=>{qi=0;showQ();};
+}
+
+buildRoad();place(false);
+</script>
+
+
+<!-- How-to-play help (added for the project rules) -->
+<style>
+#htp-btn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;
+ font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;min-height:44px;border:0;border-radius:999px;
+ background:#3b5bdb;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#htp-ov{position:fixed;inset:0;z-index:9999;background:rgba(20,25,45,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#htp-ov.on{display:flex}
+#htp-box{background:#fff;color:#1d2433;max-width:520px;width:100%;max-height:85vh;overflow:auto;border-radius:18px;padding:20px 22px;
+ font:500 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#htp-box h2{margin:0 0 10px;font-size:22px} #htp-box ol{margin:0 0 14px;padding-left:22px} #htp-box li{margin:6px 0}
+#htp-close{font:700 17px system-ui,sans-serif;min-height:44px;width:100%;border:0;border-radius:12px;background:#3b5bdb;color:#fff;cursor:pointer}
+@media print{#htp-btn,#htp-ov{display:none!important}}
+</style>
+<button id="htp-btn" type="button" aria-haspopup="dialog">❓ How to play</button>
+<div id="htp-ov" role="dialog" aria-modal="true" aria-labelledby="htp-h"><div id="htp-box">
+<h2 id="htp-h">How to play Witch Jump Puzzle</h2><ol><li>Katrina and Marina start 15 meters apart. Every jump is 3 meters, and they always jump at the same time.</li><li>For each witch, pick <b>left</b> or <b>right</b>, then press <b>Jump!</b></li><li>Try to make them land on the same spot (distance 0). Press <b>Back to start</b> to try again.</li><li>Stuck? Scroll down to <b>The secret of the stones</b>. Paint the stones and answer the questions to discover why.</li></ol>
+<button id="htp-close" type="button">Got it, let's play!</button></div></div>
+<script>(function(){var o=document.getElementById('htp-ov');
+document.getElementById('htp-btn').onclick=function(){o.classList.add('on')};
+document.getElementById('htp-close').onclick=function(){o.classList.remove('on')};
+o.onclick=function(e){if(e.target===o)o.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')o.classList.remove('on')});})();</script>
+</body></html>

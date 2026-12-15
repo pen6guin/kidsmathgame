@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nail Scale Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff7e8; --ink:#2d2a4a; --card:#ffffff; --muted:#77739a; --line:#efe2c8;
+  --a:#ff7a59; --a-soft:#ffe6de; --b:#3b9cf5; --b-soft:#dcefff;
+  --good:#22a865; --good-soft:#dcf6e8; --bad:#e5484d; --bad-soft:#ffe3e3; --sun:#ffc23d;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Fredoka,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:920px;margin:0 auto;padding:16px 14px 60px}
+header{text-align:center;padding:6px 0 4px}
+header h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:700;letter-spacing:.5px}
+header h1 span{color:var(--a)}
+header p{margin:2px 0 10px;color:var(--muted);font-size:17px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+nav button{font:inherit;font-size:17px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+section{display:none}
+section.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px 16px;margin-bottom:14px}
+.story{display:flex;gap:14px;align-items:center}
+.story .face{font-size:50px;line-height:1}
+.story p{margin:0}
+b.a{color:var(--a)} b.b{color:var(--b)}
+.scalewrap{text-align:center}
+.scalewrap svg{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+.msg{min-height:56px;font-size:20px;font-weight:500;text-align:center;padding:8px 10px;border-radius:16px;background:#fff3d1;margin-top:6px}
+.msg.good{background:var(--good-soft);color:#11603a}
+.msg.bad{background:var(--bad-soft);color:#8f1d22}
+h3{margin:0 0 8px;font-size:20px}
+.piles{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;align-items:flex-end}
+.pile{font:inherit;border:3px solid var(--line);background:#fffdf8;border-radius:18px;padding:6px 8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .12s,border-color .12s}
+.pile:active{transform:scale(.95)}
+.pile svg{display:block}
+.pile .kg{font-weight:700;font-size:19px}
+.pile.sel{border-color:var(--sun);background:#fff3c4;transform:translateY(-4px);box-shadow:0 6px 0 #f0d27a}
+.pile.in{opacity:.35}
+.empty{color:var(--muted);font-size:16px;align-self:center}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:4px 0 14px}
+.btn{font:inherit;font-weight:600;font-size:19px;border:none;border-radius:16px;padding:12px 18px;cursor:pointer;color:#fff;background:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.a{background:var(--a)} .btn.b{background:var(--b)} .btn.g{background:var(--good)}
+.btn.soft{background:#fff;color:var(--ink);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.boxes{grid-template-columns:1fr}}
+.box{border-radius:22px;padding:12px;border:3px dashed}
+.box.a{border-color:var(--a);background:var(--a-soft)}
+.box.b{border-color:var(--b);background:var(--b-soft)}
+.box.basket{border-color:var(--good);background:var(--good-soft)}
+.box .tot{font-size:22px;font-weight:700;margin-top:6px}
+.box .tot.ok{color:var(--good)} .box .tot.over{color:var(--bad)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.hint{margin-top:10px;font-size:18px;background:#eef4ff;border-radius:14px;padding:10px 12px;display:none}
+.hint.on{display:block}
+.target{text-align:center;font-size:26px;font-weight:600}
+.target .num{display:inline-block;font-size:56px;font-weight:700;color:var(--a);min-width:80px;line-height:1}
+.stars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+@media (max-width:520px){.stars{grid-template-columns:repeat(6,1fr)}}
+.stars button{font:inherit;font-weight:700;font-size:18px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 0;cursor:pointer;color:var(--muted)}
+.stars button.got{background:var(--sun);border-color:#e9a800;color:var(--ink)}
+.stars button.now{outline:3px solid var(--a)}
+.counter{text-align:center;color:var(--muted);margin-top:8px}
+.stepper{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.stepper .big{font-size:64px;font-weight:700;min-width:130px;text-align:center;line-height:1}
+.stepper .unit{font-size:24px;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;min-height:52px;margin-top:10px}
+.chip{font-weight:700;font-size:20px;border-radius:12px;padding:6px 12px;background:#fff;border:3px solid var(--line)}
+.chip.ok{border-color:var(--good);background:var(--good-soft)}
+.chip.no{border-color:var(--bad);background:var(--bad-soft)}
+.arrow{color:var(--muted);font-size:20px}
+.tried{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tried .chip{font-size:17px;padding:3px 10px}
+.ladder{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:10px 0}
+.ladder div{background:var(--b);color:#fff;font-weight:700;border-radius:10px 10px 4px 4px;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;width:48px;font-size:18px}
+.ladder div.new{background:var(--good)}
+.reveal{display:none}
+.reveal.on{display:block;animation:pop .4s ease}
+.grown h2{font-size:22px;margin:4px 0 6px}
+.grown p,.grown li{font-size:17px}
+.grown .ans{background:#f6f3ff;border-radius:12px;padding:8px 12px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.confetti{position:fixed;top:-30px;pointer-events:none;font-size:26px;z-index:50;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9dee6"/><stop offset="1" stop-color="#8a94a3"/>
+    </linearGradient>
+    <linearGradient id="dish" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#e3a514"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>The Nail <span>Scale</span> Game ⚖️</h1>
+  <p>No counting allowed. The nails are too tiny! All we have is a balance scale.</p>
+</header>
+
+<nav>
+  <button data-go="lv1" class="on">⭐ Level 1</button>
+  <button data-go="lv2">⭐⭐ Level 2</button>
+  <button data-go="lv3">⭐⭐⭐ Level 3</button>
+  <button data-go="grown">👩‍🏫 Grown-ups</button>
+</nav>
+
+<!-- ============ LEVEL 1 ============ -->
+<section id="lv1" class="on">
+  <div class="card story">
+    <div class="face">🦊</div>
+    <p>Farmer Fox has a sack with <b>32 kg</b> of tiny nails. Help her make a <b class="a">17 kg</b> pile and a <b class="b">15 kg</b> pile!<br>
+    <small style="color:var(--muted)">Magic trick: when the scale is level, both sides weigh <b>the same</b>.</small></p>
+  </div>
+
+  <div class="card scalewrap">
+    <svg id="scale1" viewBox="0 0 400 250"></svg>
+    <div id="msg1" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧺 Nail piles <small style="color:var(--muted);font-weight:400">(tap one to pick it)</small></h3>
+    <div id="floor1" class="piles"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="split1" disabled>⚖️ Split in half</button>
+    <button class="btn a" id="toA" disabled>➡️ Box A</button>
+    <button class="btn b" id="toB" disabled>➡️ Box B</button>
+  </div>
+
+  <div class="boxes">
+    <div class="box a">
+      <h3>📦 Box A, goal: <span style="color:var(--a)">17 kg</span></h3>
+      <div id="boxA" class="piles"></div>
+      <div class="tot" id="totA">0 kg</div>
+    </div>
+    <div class="box b">
+      <h3>📦 Box B, goal: <span style="color:var(--b)">15 kg</span></h3>
+      <div id="boxB" class="piles"></div>
+      <div class="tot" id="totB">0 kg</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn soft" id="hintBtn1">💡 Hint</button>
+    <button class="btn soft" id="reset1">🔄 Start over</button>
+  </div>
+  <div class="hint" id="hint1"></div>
+  <p class="counter" id="count1"></p>
+</section>
+
+<!-- ============ LEVEL 2 ============ -->
+<section id="lv2">
+  <div class="card story">
+    <div class="face">🐻</div>
+    <p>Baker Bear wants nails for her shop. She asks for a different amount every time! You already made piles of <b>16, 8, 4, 2, 1 and 1 kg</b>. Can you make <b>every</b> number from 1 to 31?</p>
+  </div>
+
+  <div class="card">
+    <div class="target">Make a pile of <span class="num" id="target2">?</span> kg</div>
+    <div id="msg2" class="msg">Tap piles to drop them in the basket.</div>
+  </div>
+
+  <div class="card">
+    <h3>🧺 Your piles <small style="color:var(--muted);font-weight:400">(tap to put in or take out)</small></h3>
+    <div id="floor2" class="piles"></div>
+  </div>
+
+  <div class="boxes">
+    <div class="box basket">
+      <h3>🛒 Basket for Bear</h3>
+      <div id="basket2" class="piles"></div>
+      <div class="tot" id="tot2">0 kg</div>
+    </div>
+    <div class="card" style="margin:0">
+      <h3>⭐ Star chart</h3>
+      <div class="stars" id="stars2"></div>
+      <p class="counter" id="count2"></p>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn g" id="next2" style="display:none">Next number ➡️</button>
+    <button class="btn soft" id="hintBtn2">💡 Hint</button>
+  </div>
+  <div class="hint" id="hint2">Start with the <b>biggest</b> pile that still fits. Then add the next biggest one that fits. Keep going!</div>
+</section>
+
+<!-- ============ LEVEL 3 ============ -->
+<section id="lv3">
+  <div class="card story">
+    <div class="face">🦉</div>
+    <p>Wise Owl says: <b>32</b> is a <b>magic bag</b>, because we could cut it in half again and again, all the way down to <b>1 kg</b>. That's why we could make every number!<br>
+    What's the <b>next bigger magic bag</b>?</p>
+  </div>
+
+  <div class="card">
+    <div class="stepper">
+      <button class="btn soft" data-step="-10">−10</button>
+      <button class="btn soft" data-step="-1">−1</button>
+      <div><span class="big" id="bag3">33</span> <span class="unit">kg</span></div>
+      <button class="btn soft" data-step="1">+1</button>
+      <button class="btn soft" data-step="10">+10</button>
+    </div>
+    <div class="row"><button class="btn g" id="test3">⚖️ Test this bag!</button></div>
+    <div class="scalewrap" style="margin-top:8px"><svg id="scale3" viewBox="0 0 400 250"></svg></div>
+    <div class="chain" id="chain3"></div>
+    <div id="msg3" class="msg">Pick a bag size and test it. Can we cut it in half all the way to 1?</div>
+  </div>
+
+  <div class="card">
+    <h3>📝 Bags we tested</h3>
+    <div class="tried" id="tried3"><span class="empty">None yet</span></div>
+    <div class="row"><button class="btn soft" id="hintBtn3">💡 Hint</button></div>
+    <div class="hint" id="hint3">Look at the magic numbers going <b>up</b>: 1, 2, 4, 8, 16, 32… Each one is the one before, <b>doubled</b>. What is 32 + 32?</div>
+  </div>
+
+  <div class="card reveal" id="reveal3">
+    <h3 style="text-align:center">🎉 You found it: 64 kg is the next magic bag!</h3>
+    <div class="ladder" id="ladder3"></div>
+    <p style="text-align:center;margin:0">Every magic bag is <b>double</b> the one before.<br>With <b>64 kg</b> you can cut piles of 32, 16, 8, 4, 2, 1 and 1, and make <b>any</b> pile from 1 kg to 63 kg!</p>
+  </div>
+</section>
+
+<!-- ============ GROWN-UPS ============ -->
+<section id="grown" class="grown">
+  <div class="card">
+    <h2>How to play it together</h2>
+    <ul>
+      <li><b>Level 1</b> answers question (1). Let your child find the halving idea themselves. The 💡 Hint button gives one clue at a time.</li>
+      <li><b>Level 2</b> answers question (2). The star chart fills in as each number 1–31 gets made. The hint teaches the "biggest pile that fits first" strategy, which is really binary.</li>
+      <li><b>Level 3</b> answers question (3). Kids test bag sizes and see the halving get "stuck" on a half-kilo. It works for 64 and fails for everything from 33 to 63.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>(1) Splitting 32 kg into 15 kg and 17 kg</h2>
+    <p class="ans">Pour nails onto both pans until they balance. That halves a pile exactly. Halve repeatedly: 32 → 16 + 16, then 16 → 8 + 8, 8 → 4 + 4, 4 → 2 + 2, 2 → 1 + 1. You now have piles of <b>16, 8, 4, 2, 1, 1 kg</b> (5 weighings). Then <b>17 = 16 + 1</b> and <b>15 = 8 + 4 + 2 + 1</b>.</p>
+  </div>
+  <div class="card">
+    <h2>(2) Any weight from 1 to 31 kg?</h2>
+    <p class="ans"><b>Yes.</b> Every whole number from 1 to 31 is a sum of different numbers from {1, 2, 4, 8, 16}. That's just its binary representation, e.g. 13 = 8 + 4 + 1 = 1101₂. Combine those piles; everything else (including the spare 1 kg) is the other pile.</p>
+  </div>
+  <div class="card">
+    <h2>(3) The next weight after 32 that works</h2>
+    <p class="ans"><b>64 kg.</b> A balance only ever tells you "these two sides are equal". Splitting a heap H with known piles a and b on the pans gives parts (H + b − a)/2 and (H − b + a)/2. So starting from N kg, every pile you can ever make weighs N × (whole number) ÷ 2<sup>k</sup>. To get exactly 1 kg you need N × m = 2<sup>k</sup>, so N must be a power of 2. The next power of 2 after 32 is 64. Halving six times (32, 16, 8, 4, 2, 1, 1) then gives every weight from 1 to 63 kg.</p>
+  </div>
+</section>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+let audio = null;
+function ding(ok=true){
+  try{
+    audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = ok ? [523,659,784] : [220,180];
+    notes.forEach((f,i)=>{
+      const o=audio.createOscillator(), g=audio.createGain();
+      o.type = ok?'triangle':'sawtooth'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,audio.currentTime+i*0.11);
+      g.gain.exponentialRampToValueAtTime(ok?0.18:0.06,audio.currentTime+i*0.11+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+i*0.11+0.25);
+      o.connect(g).connect(audio.destination); o.start(audio.currentTime+i*0.11); o.stop(audio.currentTime+i*0.11+0.3);
+    });
+  }catch(e){}
+}
+function confetti(){
+  const bits=['⭐','🎉','🔩','✨','🟡','🟠','🔵'];
+  for(let i=0;i<45;i++){
+    const s=document.createElement('span'); s.className='confetti';
+    s.textContent=bits[i%bits.length];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(1.6+Math.random()*1.8)+'s';
+    s.style.animationDelay=(Math.random()*0.5)+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),4200);
+  }
+}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function fmt(w){ // whole or with ½ / fractions
+  if(Number.isInteger(w)) return String(w);
+  const whole=Math.floor(w), frac=w-whole;
+  const map={0.5:'½',0.25:'¼',0.75:'¾'};
+  return (whole?whole:'')+(map[frac]||frac.toFixed(2).slice(1));
+}
+
+/* ---------- nail heap drawing ---------- */
+function heapSVG(w, ref){
+  if(w<=0) return '';
+  const k=Math.min(1.25,Math.sqrt(w/ref));
+  const r=12+38*k, h=r*0.72;
+  let seed=Math.round(w*977)+13;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+  let s=`<path d="M${-r},0 Q${-r*0.5},${-h*1.2} 0,${-h} Q${r*0.5},${-h*1.2} ${r},0 Z" fill="url(#steel)" stroke="#6b7480" stroke-width="1.5"/>`;
+  const n=3+Math.round(7*k);
+  for(let i=0;i<n;i++){
+    const x=(rnd()*2-1)*r*0.68;
+    const top=h*(1-(x/r)*(x/r));
+    const y=-(0.15+rnd()*0.7)*top;
+    const a=rnd()*Math.PI, L=7+3*k;
+    const dx=Math.cos(a)*L/2, dy=Math.sin(a)*L/2;
+    s+=`<line x1="${x-dx}" y1="${y-dy}" x2="${x+dx}" y2="${y+dy}" stroke="#4b5260" stroke-width="2" stroke-linecap="round"/><circle cx="${x-dx}" cy="${y-dy}" r="2.3" fill="#4b5260"/>`;
+  }
+  return s;
+}
+function pileButton(w, ref, extraClass, onClick){
+  const b=document.createElement('button');
+  b.className='pile '+(extraClass||'');
+  const k=Math.min(1.25,Math.sqrt(w/ref)), r=12+38*k, h=r*0.72*1.05;
+  const W=Math.max(56,2*r+8), H=h+8;
+  b.innerHTML=`<svg width="${W*0.9}" height="${H*0.9}" viewBox="${-W/2} ${-H+2} ${W} ${H}">${heapSVG(w,ref)}</svg><span class="kg">${fmt(w)} kg</span>`;
+  b.onclick=onClick;
+  return b;
+}
+
+/* ---------- balance scale ---------- */
+function makeScale(svg, refFn){
+  const P={x:200,y:68}, L=140, MAX=0.28;
+  function render(t, wl, wr, labL='', labR=''){
+    const ref=refFn();
+    const c=Math.cos(t), s=Math.sin(t);
+    const lx=P.x-L*c, ly=P.y+L*s, rx=P.x+L*c, ry=P.y-L*s;
+    const pan=(x,y,w,lab)=>`
+      <line x1="${x}" y1="${y}" x2="${x-48}" y2="${y+92}" stroke="#9a7b4f" stroke-width="2"/>
+      <line x1="${x}" y1="${y}" x2="${x+48}" y2="${y+92}" stroke="#9a7b4f" stroke-width="2"/>
+      <g transform="translate(${x},${y+95})">${heapSVG(w,ref)}</g>
+      <path d="M${x-58},${y+92} Q${x},${y+128} ${x+58},${y+92} Z" fill="url(#dish)" stroke="#b9800b" stroke-width="2"/>
+      ${lab?`<text x="${x}" y="${y+120}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="18" fill="#2d2a4a">${lab}</text>`:''}`;
+    const level=Math.abs(t)<0.004 && (wl>0||wr>0);
+    svg.innerHTML=`
+      <rect x="145" y="232" width="110" height="14" rx="7" fill="#8b5e34"/>
+      <rect x="193" y="${P.y}" width="14" height="${236-P.y}" rx="6" fill="#a8743f"/>
+      <g transform="rotate(${-t*180/Math.PI} ${P.x} ${P.y})">
+        <path d="M${P.x},${P.y+6} L${P.x},${P.y+44}" stroke="${level?'#22a865':'#e5484d'}" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#6d4a26" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="${P.x}" cy="${P.y}" r="11" fill="${level?'#22a865':'#ffc23d'}" stroke="#6d4a26" stroke-width="3"/>
+      ${pan(lx,ly,wl,labL)}${pan(rx,ry,wr,labR)}
+      ${level?`<text x="200" y="28" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="22" fill="#22a865">Balanced! ✓</text>`:''}`;
+  }
+  function split(w, speed, done){
+    const t1=320*speed, t2=1500*speed, t3=450*speed;
+    const start=performance.now();
+    function frame(now){
+      const e=now-start;
+      if(e<t1){ render(MAX*(e/t1), w, 0); }
+      else if(e<t1+t2){
+        const f=(e-t1)/t2, ff=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+        const wl=w-w/2*ff, wr=w/2*ff;
+        render(MAX*(wl-wr)/w, wl, wr);
+      } else if(e<t1+t2+t3){
+        const f=(e-t1-t2)/t3;
+        render(0.05*Math.sin(f*Math.PI*3)*(1-f), w/2, w/2);
+      } else { render(0,w/2,w/2,fmt(w/2)+' kg',fmt(w/2)+' kg'); done&&done(); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  return {render, split};
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.go));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* =========================================================
+   LEVEL 1
+   ========================================================= */
+const scale1=makeScale($('scale1'),()=>32);
+let p1=[], sel1=null, uid=1, busy1=false, weighs1=0, hintStep1=0, won1=false;
+const hints1=[
+  "Put the <b>32 kg</b> pile on the scale. Pour nails onto the other side until it is level. Now you have two piles of <b>16 kg</b>!",
+  "Keep going! Split <b>one</b> 16 kg pile. Then split one 8 kg pile, then a 4, then a 2.",
+  "When you're done splitting, you'll have piles of <b>16, 8, 4, 2, 1 and 1 kg</b>.",
+  "Box A needs 17 kg. Which two piles make 17? <b>16 + 1 = 17</b> ✔️",
+  "Box B needs 15 kg: <b>8 + 4 + 2 + 1 = 15</b> ✔️"
+];
+function msg(el,html,kind){el.innerHTML=html;el.className='msg'+(kind?' '+kind:'');}
+function total(loc){return p1.filter(p=>p.loc===loc).reduce((s,p)=>s+p.w,0);}
+function reset1(){
+  p1=[{id:uid++,w:32,loc:'floor'}]; sel1=null; weighs1=0; hintStep1=0; won1=false; busy1=false;
+  $('hint1').classList.remove('on');
+  scale1.render(0,0,0);
+  msg($('msg1'),'Tap the <b>32 kg</b> pile, then press <b>⚖️ Split in half</b>.');
+  render1();
+}
+function render1(){
+  ['floor','A','B'].forEach(loc=>{
+    const el=$(loc==='floor'?'floor1':'box'+loc); el.innerHTML='';
+    const list=p1.filter(p=>p.loc===loc).sort((a,b)=>b.w-a.w);
+    if(!list.length){const e=document.createElement('span');e.className='empty';e.textContent=loc==='floor'?'All the nails are in boxes!':'Empty';el.appendChild(e);}
+    list.forEach(p=>{
+      el.appendChild(pileButton(p.w,32,p.id===sel1?'sel':'',()=>{
+        if(busy1||won1) return;
+        if(p.loc==='floor'){ sel1 = (sel1===p.id?null:p.id); }
+        else { p.loc='floor'; sel1=null; msg($('msg1'),'Okay, that pile went back to the floor.'); }
+        render1();
+      }));
+    });
+  });
+  const A=total('A'), B=total('B');
+  $('totA').textContent=A+' kg'; $('totB').textContent=B+' kg';
+  $('totA').className='tot'+(A===17?' ok':A>17?' over':'');
+  $('totB').className='tot'+(B===15?' ok':B>15?' over':'');
+  const has=sel1!==null && !busy1 && !won1;
+  $('split1').disabled=!has; $('toA').disabled=!has; $('toB').disabled=!has;
+  $('count1').textContent='Weighings used: '+weighs1;
+}
+$('split1').onclick=()=>{
+  const p=p1.find(x=>x.id===sel1); if(!p||busy1) return;
+  if(p.w<=1){ msg($('msg1'),'1 kg is the smallest pile we need. Put it in a box instead!','bad'); shake($('msg1')); ding(false); return; }
+  busy1=true; render1();
+  msg($('msg1'),`Pouring nails until the scale is level…`);
+  scale1.split(p.w,1,()=>{
+    weighs1++;
+    const half=p.w/2;
+    p1=p1.filter(x=>x.id!==p.id);
+    p1.push({id:uid++,w:half,loc:'floor'},{id:uid++,w:half,loc:'floor'});
+    sel1=null; busy1=false;
+    msg($('msg1'),`Balanced! <b>${p.w} kg</b> became <b>${half} kg</b> + <b>${half} kg</b>.`,'good');
+    ding(true); render1();
+  });
+};
+function moveTo(loc){
+  const p=p1.find(x=>x.id===sel1); if(!p) return;
+  p.loc=loc; sel1=null;
+  const A=total('A'), B=total('B');
+  if(A>17){ msg($('msg1'),`Box A has <b>${A} kg</b>. That's too heavy! We want 17. Tap a pile in Box A to take it out.`,'bad'); ding(false); }
+  else if(B>15){ msg($('msg1'),`Box B has <b>${B} kg</b>. That's too heavy! We want 15. Tap a pile in Box B to take it out.`,'bad'); ding(false); }
+  else if(A===17 && B===15){
+    won1=true;
+    msg($('msg1'),`🎉 <b>YOU DID IT!</b> 17 kg and 15 kg, without counting a single nail! (${weighs1} weighings)<br>Now try <b>Level 2</b> ⭐⭐`,'good');
+    ding(true); confetti();
+  } else msg($('msg1'),`Box A: <b>${A}</b> kg · Box B: <b>${B}</b> kg. Keep going!`);
+  render1();
+}
+$('toA').onclick=()=>moveTo('A');
+$('toB').onclick=()=>moveTo('B');
+$('reset1').onclick=reset1;
+$('hintBtn1').onclick=()=>{
+  const h=$('hint1'); h.classList.add('on');
+  h.innerHTML='💡 '+hints1[Math.min(hintStep1,hints1.length-1)];
+  hintStep1=Math.min(hintStep1+1,hints1.length-1);
+};
+reset1();
+
+/* =========================================================
+   LEVEL 2
+   ========================================================= */
+const piles2=[16,8,4,2,1,1];
+let in2=new Set(), got2=new Set(), target2=null, done2=false;
+function newTarget(t){
+  in2.clear(); done2=false; $('next2').style.display='none';
+  if(t===undefined){
+    const left=[];for(let i=1;i<=31;i++) if(!got2.has(i)) left.push(i);
+    if(!left.length){ finale2(); return; }
+    t=left[Math.floor(Math.random()*left.length)];
+  }
+  target2=t; $('target2').textContent=t;
+  msg($('msg2'),'Tap piles to drop them in the basket.');
+  render2();
+}
+function sum2(){let s=0;in2.forEach(i=>s+=piles2[i]);return s;}
+function render2(){
+  const f=$('floor2'), b=$('basket2'); f.innerHTML=''; b.innerHTML='';
+  piles2.forEach((w,i)=>{
+    const inB=in2.has(i);
+    const btn=pileButton(w,32,'',()=>{
+      if(done2) return;
+      inB?in2.delete(i):in2.add(i); check2(); render2();
+    });
+    (inB?b:f).appendChild(btn);
+  });
+  if(!in2.size){const e=document.createElement('span');e.className='empty';e.textContent='Empty';b.appendChild(e);}
+  if(in2.size===piles2.length){const e=document.createElement('span');e.className='empty';e.textContent='No piles left!';f.appendChild(e);}
+  const s=sum2();
+  $('tot2').textContent=s+' kg'+(s?`  (the other pile: ${32-s} kg)`:'');
+  $('tot2').className='tot'+(s===target2?' ok':s>target2?' over':'');
+  const st=$('stars2'); st.innerHTML='';
+  for(let n=1;n<=31;n++){
+    const x=document.createElement('button'); x.textContent=n;
+    if(got2.has(n)) x.classList.add('got');
+    if(n===target2) x.classList.add('now');
+    x.onclick=()=>newTarget(n);
+    st.appendChild(x);
+  }
+  $('count2').textContent=`${got2.size} of 31 stars`;
+}
+function check2(){
+  const s=sum2();
+  if(s===target2){
+    done2=true;
+    const parts=[...in2].map(i=>piles2[i]).sort((a,b)=>b-a);
+    const first=!got2.has(target2); got2.add(target2);
+    msg($('msg2'),`⭐ <b>${target2} = ${parts.join(' + ')}</b>  Great job!`,'good');
+    ding(true); if(got2.size===31 && first){ setTimeout(finale2,600); } else $('next2').style.display='';
+    if(first && got2.size%5===0) confetti();
+  } else if(s>target2){
+    msg($('msg2'),`Oops, <b>${s} kg</b> is too heavy! Bear wants <b>${target2}</b>. Take a pile out.`,'bad'); ding(false);
+  } else if(s>0){
+    msg($('msg2'),`<b>${s} kg</b> so far. Need <b>${target2-s}</b> more.`);
+  } else msg($('msg2'),'Tap piles to drop them in the basket.');
+}
+function finale2(){
+  msg($('msg2'),'🏆 <b>ALL 31 STARS!</b> Yes, with 32 kg you can make <b>every</b> pile from 1 to 31 kg! Try <b>Level 3</b> ⭐⭐⭐','good');
+  $('next2').style.display='none'; confetti(); render2();
+}
+$('next2').onclick=()=>newTarget();
+$('hintBtn2').onclick=()=>$('hint2').classList.toggle('on');
+newTarget();
+
+/* =========================================================
+   LEVEL 3
+   ========================================================= */
+let bag3=33, busy3=false, tried3=new Map(), found3=false;
+const scale3=makeScale($('scale3'),()=>bag3);
+scale3.render(0,0,0);
+function setBag(v){ bag3=Math.max(33,Math.min(130,v)); $('bag3').textContent=bag3; }
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ if(!busy3) setBag(bag3+ +b.dataset.step); });
+function chip(text,cls){const c=document.createElement('span');c.className='chip '+(cls||'');c.innerHTML=text;return c;}
+function arrow(){const a=document.createElement('span');a.className='arrow';a.textContent='→ ½ →';return a;}
+$('test3').onclick=()=>{
+  if(busy3) return; busy3=true; $('test3').disabled=true;
+  const chain=$('chain3'); chain.innerHTML='';
+  let cur=bag3; chain.appendChild(chip(cur+' kg'));
+  msg($('msg3'),`Testing the <b>${bag3} kg</b> bag… cut it in half!`);
+  const step=()=>{
+    if(cur===1){ finish(true); return; }
+    scale3.split(cur,0.55,()=>{
+      const half=cur/2;
+      chain.appendChild(arrow());
+      if(Number.isInteger(half)){
+        chain.appendChild(chip(half+' kg')); cur=half; setTimeout(step,250);
+      } else {
+        chain.appendChild(chip(fmt(half)+' kg ✗','no'));
+        finish(false, cur, half);
+      }
+    });
+  };
+  const finish=(ok,stuck,half)=>{
+    tried3.set(bag3,ok); drawTried();
+    if(ok){
+      chain.lastChild.classList.add('ok');
+      if(bag3===64){
+        msg($('msg3'),`✨ <b>MAGIC!</b> 64 kg goes all the way down to 1 kg!`,'good');
+        found3=true; showReveal(); confetti(); ding(true);
+      } else {
+        msg($('msg3'),`✨ <b>${bag3} kg</b> is magic too! But is it the <b>next</b> one after 32? Try a smaller bag.`,'good'); ding(true);
+      }
+    } else {
+      msg($('msg3'),`Stuck! <b>${stuck} kg</b> splits into <b>${fmt(half)} kg</b> + <b>${fmt(half)} kg</b>. That's not a whole kilo, so we can never land exactly on 1 kg. Try another bag!`,'bad');
+      ding(false);
+    }
+    busy3=false; $('test3').disabled=false;
+  };
+  setTimeout(step,200);
+};
+function drawTried(){
+  const t=$('tried3'); t.innerHTML='';
+  [...tried3.keys()].sort((a,b)=>a-b).forEach(n=>t.appendChild(chip(n+(tried3.get(n)?' ✨':' ✗'),tried3.get(n)?'ok':'no')));
+  const fails=[...tried3.entries()].filter(([,ok])=>!ok).length;
+  if(fails>=3) $('hint3').classList.add('on');
+}
+function showReveal(){
+  const l=$('ladder3'); l.innerHTML='';
+  [1,2,4,8,16,32,64].forEach((n,i)=>{const d=document.createElement('div');d.textContent=n;d.style.height=(26+i*22)+'px';if(n===64)d.className='new';l.appendChild(d);});
+  $('reveal3').classList.add('on');
+  setTimeout(()=>$('reveal3').scrollIntoView({behavior:'smooth',block:'center'}),300);
+}
+$('hintBtn3').onclick=()=>$('hint3').classList.toggle('on');
+</script>
+</body>
+</html>

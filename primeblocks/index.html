@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime Block Builders – GCF &amp; LCM Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#fff8e7;--ink:#2b2350;--card:#ffffff;--soft:#f1ecff;--good:#16a34a;--bad:#dc2626;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Baloo 2',system-ui,sans-serif;background:radial-gradient(circle at 20% 0%,#ffe8b3 0,transparent 40%),radial-gradient(circle at 100% 100%,#d9ccff 0,transparent 45%),var(--bg);color:var(--ink);min-height:100vh}
+  header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;max-width:980px;margin:0 auto}
+  h1{margin:0;font-size:clamp(22px,4vw,32px);font-weight:800;letter-spacing:.5px}
+  h1 span{color:#ef4444}
+  .tabs{display:flex;gap:8px;align-items:center}
+  .tab{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:4px 14px;font:700 18px 'Baloo 2';cursor:pointer;color:var(--ink)}
+  .tab.on{background:var(--ink);color:#fff}
+  .tab.done::after{content:" ✓";color:var(--good)}
+  .stars{font-size:22px;font-weight:800;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:2px 12px}
+  main{max-width:980px;margin:0 auto;padding:0 14px 40px}
+  .card{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:18px;box-shadow:0 8px 0 var(--ink)}
+  .talk{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+  .bot{font-size:58px;line-height:1;flex:none;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .bubble{position:relative;background:var(--soft);border:3px solid var(--ink);border-radius:20px;padding:12px 16px;font-size:clamp(18px,2.6vw,23px);font-weight:600;flex:1;min-height:70px}
+  .bubble::before{content:"";position:absolute;left:-14px;top:22px;border:10px solid transparent;border-right-color:var(--ink)}
+  .speak{float:right;border:none;background:#fff;border-radius:10px;font-size:20px;cursor:pointer;margin-left:8px;padding:2px 6px}
+  .question{text-align:center;font-size:clamp(20px,3vw,26px);font-weight:800;margin:4px 0 12px}
+  .rows{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
+  .row{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:16px;background:#faf7ff;border:3px dashed transparent}
+  .row.active{border-color:#a78bfa;background:#f3eeff}
+  .num{min-width:72px;font-size:28px;font-weight:800;text-align:right}
+  .blocks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .grp{display:flex;gap:4px;padding:3px;border-radius:12px;margin-right:8px;transition:opacity .3s}
+  .grp.dim{opacity:.22}
+  .grp.hl{background:#fff3c4;outline:3px solid #f59e0b}
+  .blk{width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 2px 0 var(--ink);border:2px solid var(--ink);animation:pop .35s ease}
+  .blk.empty{background:transparent;border:2px dashed #c9c2e0;box-shadow:none;animation:none}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+  .rock{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:56px;padding:0 12px;border-radius:30px 24px 32px 22px;background:linear-gradient(#b8b1a6,#8d8578);color:#fff;font-weight:800;font-size:28px;border:3px solid var(--ink);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .rock.dim{opacity:.45}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0}
+  .pbtn{width:72px;height:72px;border-radius:18px;border:3px solid var(--ink);color:#fff;font:800 30px 'Baloo 2';cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 5px 0 var(--ink);transition:transform .08s}
+  .pbtn:active{transform:translateY(4px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25),0 1px 0 var(--ink)}
+  .nbtn{min-width:70px;height:64px;border-radius:18px;border:3px solid var(--ink);background:#fff;font:800 28px 'Baloo 2';cursor:pointer;box-shadow:0 5px 0 var(--ink);color:var(--ink)}
+  .nbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .go{display:block;margin:14px auto 0;background:#22c55e;color:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 28px;font:800 24px 'Baloo 2';cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+  .go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+  .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  @media(max-width:620px){.boxes{grid-template-columns:1fr}.num{min-width:54px;font-size:22px}.blk{width:36px;height:36px;font-size:18px}.pbtn{width:60px;height:60px;font-size:26px}}
+  .chest{border:3px solid var(--ink);border-radius:18px;padding:10px 12px;background:#fffaf0}
+  .chest.lcm{background:#eef6ff}
+  .ctitle{font-weight:800;font-size:20px;margin-bottom:6px}
+  .chest .blocks{min-height:48px}
+  .chain{font-size:clamp(20px,3vw,26px);font-weight:700;text-align:center;line-height:1.7}
+  .chain div{opacity:0;animation:fadeIn .4s forwards}
+  @keyframes fadeIn{to{opacity:1}}
+  .big{font-size:clamp(34px,6vw,52px);font-weight:800;text-align:center;margin:6px 0}
+  .big.gcf{color:#b45309}.big.lcm{color:#1d4ed8}
+  .check{background:#f0fdf4;border:3px solid var(--good);border-radius:16px;padding:8px 14px;margin-top:10px;font-size:20px;font-weight:600;text-align:center}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .legend .blk{width:40px;height:40px;font-size:20px}
+  .intro p{font-size:21px;margin:8px 0}
+  .term{border-radius:16px;padding:10px 14px;margin:10px 0;font-size:20px;border:3px solid var(--ink)}
+  .term.g{background:#fff7e0}.term.l{background:#e8f1ff}
+  table.sum{margin:10px auto;border-collapse:collapse;font-size:22px}
+  table.sum th,table.sum td{border:3px solid var(--ink);padding:6px 16px;text-align:center}
+  table.sum th{background:var(--soft)}
+  .conf{position:fixed;top:-20px;width:12px;height:18px;z-index:50;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .hint{color:var(--bad)}
+  .sets{display:flex;gap:6px;align-items:center;font-weight:800;font-size:18px}
+  .set{border:3px solid var(--ink);background:#fff;border-radius:12px;padding:2px 10px;font:700 16px 'Baloo 2';cursor:pointer;color:var(--ink)}
+  .set.on{background:#f59e0b;color:#fff}
+  .backbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;min-height:40px}
+  .back{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:2px 16px;font:800 19px 'Baloo 2';cursor:pointer;color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+  .back:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .back:disabled{opacity:.35;cursor:default}
+  .ptitle{font-weight:800;font-size:20px}
+  .yay{color:var(--good)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧱 Prime <span>Block</span> Builders</h1>
+  <div class="sets" id="sets"></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="stars">⭐ <span id="stars">0</span></div>
+</header>
+<main><div class="card" id="app"></div></main>
+
+<script>
+const SETS={
+  '1':[{label:'a',nums:[72,96]},{label:'b',nums:[26,28,104]},{label:'c',nums:[90,225,315]}],
+  '2':[{label:'a',nums:[48,60]},{label:'b',nums:[39,52,78]},{label:'c',nums:[60,150,210]}]
+};
+let PROBLEMS=SETS['1'];
+const PRIMES=[2,3,5,7,11,13];
+const COLORS={2:'#ef4444',3:'#3b82f6',5:'#22c55e',7:'#a855f7',11:'#ec4899',13:'#f97316'};
+const NAMES={2:'red',3:'blue',5:'green',7:'purple',11:'pink',13:'orange'};
+const factor=n=>{const f=[];for(const p of PRIMES){while(n%p===0){f.push(p);n/=p}}return f};
+const count=(arr,p)=>arr.filter(x=>x===p).length;
+const blk=p=>`<span class="blk" style="background:${COLORS[p]}">${p}</span>`;
+const chip=p=>`<b style="color:${COLORS[p]}">${NAMES[p]} ${p}</b>`;
+const prod=a=>a.reduce((x,y)=>x*y,1);
+
+let S={phase:'intro',pi:0,stars:0,done:[],set:'1',hist:[]};
+
+/* ---------- problem sets ---------- */
+function lcmOf(nums){const f=nums.map(factor),ps=[...new Set(f.flat())];return prod(ps.map(q=>q**Math.max(...f.map(x=>count(x,q)))))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function randomSet(){
+  const gs=[2,3,4,5,6,8,9,10,12,14,15,18,20,21,24,30],cof=[2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+  return [2,3,3].map((k,idx)=>{let nums=[12,18];
+    for(let t=0;t<500;t++){const g=gs[Math.floor(Math.random()*gs.length)];const c=shuffle(cof).slice(0,k).map(x=>x*g).sort((a,b)=>a-b);
+      if(Math.max(...c)<=400&&lcmOf(c)<=5000){nums=c;break}}
+    return {label:'abc'[idx],nums}});
+}
+function pickSet(id){
+  if(id==='r')SETS.r=randomSet();
+  S.set=id;PROBLEMS=SETS[id];S.done=[];S.stars=0;startProblem(0);
+}
+
+/* ---------- go back a step ---------- */
+const KEYS=['phase','pi','nums','blocks','ni','cur','primeList','k','gcf','lcm','waitNext','msg','stars','done'];
+function save(){const o={};KEYS.forEach(k=>o[k]=S[k]);S.hist.push(JSON.stringify(o));}
+function back(){if(!S.hist.length)return;Object.assign(S,JSON.parse(S.hist.pop()));S.tries=0;S.shake=false;tone(420,.1,'triangle');render();}
+
+/* ---------- sound & speech ---------- */
+let AC;
+function tone(f,d=.13,type='sine',delay=0){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const good=()=>{tone(660);tone(880,.15,'sine',.1)};
+const bad=()=>tone(180,.25,'square');
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',i*.12));
+function speak(){try{speechSynthesis.cancel();const t=document.getElementById('msg').innerText.replace(/[×]/g,' times ').replace(/÷/g,' divided by ');const u=new SpeechSynthesisUtterance(t);u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function confetti(){const c=Object.values(COLORS);for(let i=0;i<80;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=c[i%c.length];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}
+
+/* ---------- game flow ---------- */
+function startProblem(pi){
+  const nums=PROBLEMS[pi].nums;
+  const all=[...new Set(nums.flatMap(factor))].sort((a,b)=>a-b);
+  Object.assign(S,{hist:[],phase:'split',pi,nums,blocks:nums.map(()=>[]),ni:0,cur:nums[0],primeList:all,k:0,gcf:[],lcm:[],tries:0,waitNext:false,shake:false,
+    msg:`Problem <b>${PROBLEMS[pi].label}</b>: ${nums.join(', ')}.<br>First, let's crack <b>${nums[0]}</b> into prime blocks! Which block splits ${nums[0]} into equal groups with nothing left over?`});
+  render();
+}
+function hintFor(n){
+  if(n%2===0)return `${n} is <b>even</b> (it ends in 0, 2, 4, 6 or 8). Even numbers can always use the ${chip(2)} block!`;
+  const ds=String(n).split('').reduce((a,b)=>a+ +b,0);
+  if(n%3===0)return `Trick: add the digits of ${n}: ${String(n).split('').join(' + ')} = ${ds}. ${ds} is in the 3 times table, so try ${chip(3)}!`;
+  if(n%5===0)return `${n} ends in ${n%10}. Numbers ending in 0 or 5 love the ${chip(5)} block!`;
+  const p=PRIMES.find(q=>n%q===0);return `Try the ${chip(p)} block!`;
+}
+function pickPrime(p){
+  if(S.waitNext)return;
+  const n=S.cur;
+  if(n%p===0){
+    save(); good(); if(S.tries===0)addStar(); S.tries=0;
+    S.blocks[S.ni].push(p); S.cur=n/p;
+    if(S.cur===1){
+      S.waitNext=true; const orig=S.nums[S.ni];
+      S.msg=`<span class="yay">Cracked it!</span> ${n} ÷ ${p} = 1.<br><b>${orig} = ${S.blocks[S.ni].join(' × ')}</b>`;
+    } else S.msg=`<span class="yay">Yes!</span> ${n} ÷ ${p} = <b>${S.cur}</b>. Now, which block splits <b>${S.cur}</b>?`;
+  } else {
+    bad(); S.tries++; S.shake=true;
+    S.msg=`<span class="hint">Oops!</span> ${n} can't be split evenly by ${p}. ${S.tries>=1?hintFor(n):''}`;
+  }
+  render(); S.shake=false;
+}
+function nextNumber(){
+  save(); S.ni++; S.waitNext=false; S.tries=0;
+  if(S.ni<S.nums.length){S.cur=S.nums[S.ni];S.msg=`Great! Now crack <b>${S.cur}</b>. Which block splits it?`;}
+  else{S.phase='gcf';S.k=0;S.msg=gcfMsg();}
+  render();
+}
+function gcfMsg(){const p=S.primeList[S.k];return `🎁 <b>Shared Chest time!</b> We can only put in blocks that <b>EVERY</b> number has.<br>Look at the ${chip(p)} blocks. How many ${NAMES[p]} blocks does <b>every</b> number have?`}
+function lcmMsg(){const p=S.primeList[S.k];return `🏰 <b>Big Tower time!</b> Our tower must hold <b>all</b> the blocks of every number.<br>Look at the ${chip(p)} blocks. How many ${NAMES[p]} blocks do we need so <b>no</b> number is missing any?`}
+function answerCount(c){
+  const p=S.primeList[S.k], counts=S.blocks.map(b=>count(b,p));
+  const isG=S.phase==='gcf', target=isG?Math.min(...counts):Math.max(...counts);
+  if(c===target){
+    save(); good(); if(S.tries===0)addStar(); S.tries=0;
+    for(let i=0;i<c;i++)(isG?S.gcf:S.lcm).push(p);
+    const note = c===0?`None! Not every number has a ${NAMES[p]} block, so it can't go in the shared chest.`:
+      isG?`Right! The row with the <b>fewest</b> ${NAMES[p]} blocks has ${c}, so everyone can share ${c}.`:
+          `Right! The row with the <b>most</b> ${NAMES[p]} blocks has ${c}, so the tower needs ${c}.`;
+    S.k++;
+    if(S.k>=S.primeList.length){S.phase=isG?'gcfResult':'lcmResult';S.msg=`<span class="yay">${note}</span><br>Now let's multiply the blocks together!`;fanfare();}
+    else S.msg=`<span class="yay">${note}</span><br><br>`+(isG?gcfMsg():lcmMsg());
+  } else {
+    bad(); S.tries++;
+    S.msg=`<span class="hint">Not quite!</span> `+(isG?`Find the row with the <b>FEWEST</b> ${chip(p)} blocks. Everyone can share only that many.`:`Find the row with the <b>MOST</b> ${chip(p)} blocks. The tower needs that many so nobody is missing one.`);
+  }
+  render();
+}
+function toLCM(){save();S.phase='lcm';S.k=0;S.tries=0;S.msg=lcmMsg();render();}
+function finishProblem(){
+  if(!S.done.includes(S.pi))S.done.push(S.pi);
+  if(S.pi<PROBLEMS.length-1)startProblem(S.pi+1);
+  else{save();S.phase='final';S.msg=`🎉 You solved ALL the problems, super builder! You got <b>${S.stars}</b> stars!`;fanfare();confetti();render();}
+}
+function addStar(){S.stars++;}
+
+/* ---------- drawing ---------- */
+function rowsHTML(){
+  const aligned=S.phase!=='split', hp=(S.phase==='gcf'||S.phase==='lcm')?S.primeList[S.k]:null;
+  return S.nums.map((n,i)=>{
+    let inner='';
+    if(!aligned){
+      inner=S.blocks[i].map(blk).join('');
+      if(i===S.ni&&S.cur>1)inner+=`<span class="rock ${S.shake?'shake':''}">${S.cur}</span>`;
+      if(i>S.ni)inner=`<span class="rock dim">${n}</span>`;
+    } else {
+      inner=S.primeList.map(p=>{
+        const c=count(S.blocks[i],p),m=Math.max(...S.blocks.map(b=>count(b,p)));
+        let s='';for(let j=0;j<m;j++)s+=j<c?blk(p):'<span class="blk empty"></span>';
+        return `<span class="grp ${hp&&hp!==p?'dim':''} ${hp===p?'hl':''}">${s}</span>`;
+      }).join('');
+    }
+    return `<div class="row ${S.phase==='split'&&i===S.ni?'active':''}"><div class="num">${n}</div><div class="blocks">${inner}</div></div>`;
+  }).join('');
+}
+function chainHTML(list){
+  if(list.length===0)return `<div>No shared blocks, so the answer is 1</div>`;
+  if(list.length===1)return `<div>Just one block: ${list[0]}</div>`;
+  let out=[],v=list[0];
+  for(let i=1;i<list.length;i++){const nv=v*list[i];out.push(`<div style="animation-delay:${i*.45}s">${v} × ${list[i]} = <b>${nv}</b></div>`);v=nv;}
+  return out.join('');
+}
+function boxesHTML(){
+  const showL=['lcm','lcmResult'].includes(S.phase);
+  return `<div class="boxes">
+    <div class="chest"><div class="ctitle">🎁 Shared Chest = GCF</div><div class="blocks">${S.gcf.map(blk).join('')||'<i>empty so far</i>'}</div></div>
+    <div class="chest lcm" style="${showL?'':'opacity:.45'}"><div class="ctitle">🏰 Big Tower = LCM</div><div class="blocks">${S.lcm.map(blk).join('')||'<i>'+(showL?'empty so far':'comes next!')+'</i>'}</div></div>
+  </div>`;
+}
+function backBar(){const t=S.phase==='final'?'All done!':`Problem ${PROBLEMS[S.pi].label}: ${S.nums.join(', ')}`;return `<div class="backbar"><button class="back" onclick="back()" ${S.hist.length?'':'disabled'}>⬅ Back a step</button><span class="ptitle">${t}</span></div>`}
+function talk(){return `<div class="talk"><div class="bot">🤖</div><div class="bubble"><button class="speak" onclick="speak()" title="Read it to me">🔊</button><div id="msg">${S.msg}</div></div></div>`}
+
+function render(){
+  document.getElementById('stars').textContent=S.stars;
+  document.getElementById('sets').innerHTML='Set: '+['1','2','r'].map(id=>`<button class="set ${S.set===id?'on':''}" onclick="pickSet('${id}')" title="${id==='r'?'Make a brand-new random set':'Problem set '+id}">${id==='r'?'🎲':id}</button>`).join('');
+  document.getElementById('tabs').innerHTML=PROBLEMS.map((p,i)=>`<button class="tab ${S.phase!=='intro'&&S.phase!=='final'&&S.pi===i?'on':''} ${S.done.includes(i)?'done':''}" onclick="startProblem(${i})">${p.label}</button>`).join('');
+  const app=document.getElementById('app');
+  if(S.phase==='intro'){
+    app.innerHTML=`<div class="intro">
+      <div class="talk"><div class="bot">🤖</div><div class="bubble"><button class="speak" onclick="speak()">🔊</button><div id="msg">Hi! I'm Blocky. Every number is built from special <b>prime blocks</b>. Let's crack numbers into blocks and use them to find two secret numbers!</div></div></div>
+      <div class="legend">${PRIMES.map(blk).join('')}</div>
+      <p style="text-align:center">These are prime blocks. They can't be split any smaller!</p>
+      <div class="term g">🎁 <b>GCF – Greatest Common Factor</b><br>The <b>biggest</b> number that splits all our numbers evenly. We build it from the blocks that <b>every</b> number shares.</div>
+      <div class="term l">🏰 <b>LCM – Least Common Multiple</b><br>The <b>smallest</b> number that all our numbers fit into. We build a tower big enough to hold <b>everyone's</b> blocks.</div>
+      <button class="go" onclick="startProblem(0)">Let's play! ▶</button></div>`;
+    return;
+  }
+  if(S.phase==='final'){
+    const rows=PROBLEMS.map(p=>{const f=p.nums.map(factor),ps=[...new Set(f.flat())];
+      const g=prod(ps.map(q=>Math.pow(q,Math.min(...f.map(x=>count(x,q)))))),l=prod(ps.map(q=>Math.pow(q,Math.max(...f.map(x=>count(x,q))))));
+      return `<tr><td><b>${p.label}</b></td><td>${p.nums.join(', ')}</td><td><b style="color:#b45309">${g}</b></td><td><b style="color:#1d4ed8">${l}</b></td></tr>`}).join('');
+    app.innerHTML=backBar()+talk()+`<table class="sum"><tr><th></th><th>Numbers</th><th>GCF 🎁</th><th>LCM 🏰</th></tr>${rows}</table>
+      <p style="text-align:center;font-size:20px">Remember: <b>GCF</b> = blocks <b>everyone</b> has (fewest of each color).<br><b>LCM</b> = enough blocks for <b>anyone</b> (most of each color).</p>
+      <button class="go" onclick="pickSet(S.set)">Play again 🔁</button> <button class="go" style="background:#f59e0b" onclick="pickSet('r')">🎲 New random set</button>`;
+    return;
+  }
+  let body=backBar()+talk()+`<div class="rows">${rowsHTML()}</div>`;
+  if(S.phase==='split'){
+    body+=S.waitNext?`<button class="go" onclick="nextNumber()">${S.ni<S.nums.length-1?'Next number ▶':'Find the GCF ▶'}</button>`
+      :`<div class="question">Tap a block to split ${S.cur}:</div><div class="btns">${PRIMES.map(p=>`<button class="pbtn" style="background:${COLORS[p]}" onclick="pickPrime(${p})">${p}</button>`).join('')}</div>`;
+  } else if(S.phase==='gcf'||S.phase==='lcm'){
+    const p=S.primeList[S.k],m=Math.max(...S.blocks.map(b=>count(b,p)));
+    body+=boxesHTML()+`<div class="question" style="margin-top:14px">How many ${chip(p)} blocks?</div><div class="btns">${Array.from({length:m+1},(_,i)=>`<button class="nbtn" onclick="answerCount(${i})">${i}</button>`).join('')}</div>`;
+  } else if(S.phase==='gcfResult'||S.phase==='lcmResult'){
+    const isG=S.phase==='gcfResult',list=isG?S.gcf:S.lcm,v=prod(list),d=(list.length)*.45+.2;
+    const checks=S.nums.map(n=>isG?`${n} ÷ ${v} = ${n/v}`:`${v} ÷ ${n} = ${v/n}`).join(' &nbsp;•&nbsp; ');
+    body+=boxesHTML()+`<div class="chain" style="margin-top:14px">${chainHTML(list)}</div>
+      <div class="big ${isG?'gcf':'lcm'}" style="opacity:0;animation:fadeIn .5s ${d}s forwards">${isG?'GCF':'LCM'} = ${v}</div>
+      <div class="check" style="opacity:0;animation:fadeIn .5s ${d+.4}s forwards">✅ Magic check: ${checks}<br>${isG?`${v} splits every number with nothing left over!`:`Every number fits into ${v} exactly!`}</div>
+      <button class="go" onclick="${isG?'toLCM()':'finishProblem()'}">${isG?'Now build the LCM tower ▶':(S.pi<PROBLEMS.length-1?'Next problem ▶':'Finish! 🎉')}</button>`;
+    if(!isG)setTimeout(confetti,d*1000);
+  }
+  app.innerHTML=body;
+}
+render();
+</script>
+
+<!-- How-to-play help (added for the project rules) -->
+<style>
+#htp-btn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;
+ font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;min-height:44px;border:0;border-radius:999px;
+ background:#3b5bdb;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#htp-ov{position:fixed;inset:0;z-index:9999;background:rgba(20,25,45,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#htp-ov.on{display:flex}
+#htp-box{background:#fff;color:#1d2433;max-width:520px;width:100%;max-height:85vh;overflow:auto;border-radius:18px;padding:20px 22px;
+ font:500 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#htp-box h2{margin:0 0 10px;font-size:22px} #htp-box ol{margin:0 0 14px;padding-left:22px} #htp-box li{margin:6px 0}
+#htp-close{font:700 17px system-ui,sans-serif;min-height:44px;width:100%;border:0;border-radius:12px;background:#3b5bdb;color:#fff;cursor:pointer}
+@media print{#htp-btn,#htp-ov{display:none!important}}
+</style>
+<button id="htp-btn" type="button" aria-haspopup="dialog">❓ How to play</button>
+<div id="htp-ov" role="dialog" aria-modal="true" aria-labelledby="htp-h"><div id="htp-box">
+<h2 id="htp-h">How to play Prime Block Builders</h2><ol><li>Read Blocky the robot’s intro about <b>prime blocks</b>, GCF and LCM, then start a problem.</li><li><b>Crack each number:</b> tap a prime block (2, 3, 5, 7…) that splits the number into equal groups with nothing left over. Keep going until only prime blocks are left.</li><li><b>Shared Chest (GCF):</b> for each block color, tap how many blocks <b>every</b> number has. Pick the row with the <b>fewest</b>.</li><li><b>Big Tower (LCM):</b> for each block color, pick the row with the <b>most</b> blocks so nobody is missing one.</li><li>Get it right on the first try to earn a ⭐. Use <b>⬅ Back a step</b> if you want to redo something.</li></ol>
+<button id="htp-close" type="button">Got it, let's play!</button></div></div>
+<script>(function(){var o=document.getElementById('htp-ov');
+document.getElementById('htp-btn').onclick=function(){o.classList.add('on')};
+document.getElementById('htp-close').onclick=function(){o.classList.remove('on')};
+o.onclick=function(e){if(e.target===o)o.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')o.classList.remove('on')});})();</script>
+</body>
+</html>

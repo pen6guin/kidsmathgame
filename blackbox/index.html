@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Box Robot</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffd447">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='12' width='52' height='46' rx='12' fill='%2311807e'/%3E%3Ccircle cx='23' cy='28' r='7' fill='%23fff'/%3E%3Ccircle cx='41' cy='28' r='7' fill='%23fff'/%3E%3Crect x='16' y='40' width='32' height='10' rx='4' fill='%23102020'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A math guessing game for kids where a friendly robot takes in numbers, follows a secret rule, and gives back new numbers. Players feed it numbers, watch the In and Out table, pass a three-number test, then name the rule to win. It has easy, medium and hard levels, hints, and a pass-and-play mode for two or more players. Also called a function machine or guess-my-rule game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, encouraging; short sentences a 7 year old can read.
+   IDEA: a toy workshop number machine: numbers drop in the hopper, come out the chute.
+   PICTURE: a big teal robot with a number screen, hopper and output chute.
+   COLOUR and TYPE: sunflower yellow ground, teal robot, coral action; Fredoka + Nunito.
+   LAYOUT: robot and In/Out table left, keypad panel right; stacks robot, keypad, table on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd447,#132627);--card:light-dark(#fffdf6,#1d3536);--soft:light-dark(#fff3c6,#26413f);
+--ink:light-dark(#1b2828,#f3f0e4);--mute:light-dark(#566260,#b4c2bd);--line:light-dark(#ead58a,#3a5755);
+--teal:light-dark(#11807e,#21a39f);--tealD:light-dark(#0a5c5a,#11706d);--coral:light-dark(#f2522f,#ff6a48);--coralD:light-dark(#b8381a,#c8431f);
+--ok:light-dark(#1d8148,#5fd28d);--bad:light-dark(#c2301a,#ff8d73);--metal:light-dark(#7d9896,#6f8d8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance;font-weight:600}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:22px}
+p{margin:.5em 0}
+[hidden]{display:none!important}
+.band{padding:clamp(16px,3vw,40px) max(4vw,14px);max-width:1240px;margin:0 auto}
+.card{background:var(--card);border-radius:28px;padding:clamp(16px,2.4vw,28px);box-shadow:0 6px 0 rgb(0 0 0/.12)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn{background:var(--teal);color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:21px;padding:10px 24px;box-shadow:0 5px 0 var(--tealD)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--tealD)}
+.btn.hot{background:var(--coral);box-shadow:0 5px 0 var(--coralD)}
+.btn.hot:active:not(:disabled){box-shadow:0 2px 0 var(--coralD)}
+.ghost{background:transparent;border:3px solid var(--line);font-weight:800;padding:6px 16px}
+.link{background:none;text-decoration:underline;color:var(--mute);font-weight:700;font-size:15px;min-height:44px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar .ghost{background:var(--card)}
+.chip{background:var(--ink);color:var(--bg);font-family:Fredoka,sans-serif;font-weight:600;padding:8px 18px;border-radius:99px;font-size:18px}
+/* robot */
+.botsvg{width:100%;height:100%;display:block;overflow:visible}
+.b-body{fill:var(--teal)}.b-edge{fill:#fff;opacity:.16}.b-hop{fill:#ffb21e}.b-chute{fill:var(--coral)}.b-ln{stroke:#10201f;stroke-width:4;stroke-linejoin:round}
+.b-scr{fill:#0f1f1e}.b-eye{fill:#fff}.b-pup{fill:#16201f}.b-cheek{fill:var(--coral);opacity:.55}.b-foot{fill:var(--tealD)}.b-shadow{fill:#000;opacity:.13}
+.b-txt{font:700 40px Fredoka,sans-serif;fill:#7dffb3;text-anchor:middle}.b-lab{font:700 15px Fredoka,sans-serif;fill:#10201f;text-anchor:middle}
+.b-gear{fill:none;stroke:var(--metal);stroke-width:11;stroke-dasharray:7 5;transform-box:fill-box;transform-origin:center}
+.b-tok circle{fill:#fff;stroke:var(--coral);stroke-width:5}.b-tok text{font:700 22px Fredoka,sans-serif;fill:#10201f;text-anchor:middle}
+.b-tok{opacity:0;transform-box:fill-box;transform-origin:center}
+.b-tok.pop{animation:pop .5s cubic-bezier(.3,1.6,.6,1) forwards}
+.think .b-all{animation:shake .14s 5}.think .b-gear{animation:spin .7s linear infinite}
+.dance .b-all{animation:hop .6s ease-in-out infinite alternate}
+.b-all{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes shake{50%{transform:translateX(4px) rotate(1deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:translate(-34px,-30px) scale(.3)}to{opacity:1;transform:none}}
+@keyframes hop{to{transform:translateY(-14px) rotate(-2deg)}}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,4vw,48px);align-items:center;min-height:min(56vh,480px)}
+.hbot{height:clamp(220px,40vw,420px)}
+.hero h1{font-size:clamp(52px,9vw,104px);font-weight:700}
+.lead{font-size:clamp(18px,2vw,21px);max-width:34em}
+.modes{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.lv button{background:var(--soft);border:3px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;text-align:center}
+.lv button:hover{border-color:var(--teal)}
+.lv b{font:600 24px Fredoka,sans-serif}.lv span{font-size:15px;color:var(--mute);font-weight:700}
+.mode p{color:var(--mute);font-weight:700}
+.steps{list-style:none;padding:0;margin:18px 0;display:flex;flex-wrap:wrap;gap:14px;counter-reset:s}
+.steps li{flex:1 1 170px;background:var(--card);border-radius:24px;padding:18px;counter-increment:s;box-shadow:0 6px 0 rgb(0 0 0/.12)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;font:700 24px Fredoka,sans-serif;margin-bottom:8px}
+.steps .t{font:600 21px Fredoka,sans-serif;display:block;margin-bottom:4px}
+.eg{font:600 22px Fredoka,sans-serif;background:var(--soft);border-radius:14px;padding:6px 12px;margin-top:10px;width:fit-content;color:var(--teal)}
+.howx{margin-top:4px}.howx h3{margin-bottom:6px}
+.hacts{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+/* setup */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+label{display:block;font-weight:800;margin:12px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--soft);color:var(--ink);min-height:48px}
+.names{display:grid;gap:8px}
+.sub{color:var(--mute);font-weight:700}
+/* builder */
+.builder{display:grid;gap:12px;margin:14px 0}
+.step{background:var(--soft);border-radius:20px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.slab{font:600 18px Fredoka,sans-serif;width:100%}
+.ops{display:flex;gap:8px}
+.op{width:60px;height:60px;font:700 32px Fredoka,sans-serif;background:var(--card);border:3px solid var(--line)}
+.op.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.num{display:flex;align-items:center;gap:6px;margin-left:auto}
+.num button{width:52px;height:56px;background:var(--card);border:3px solid var(--line);font-size:20px;font-weight:800}
+.num output{font:700 36px Fredoka,sans-serif;min-width:2.2ch;text-align:center}
+.rsay{font-size:19px;margin:0}
+/* game */
+.gg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"stage panel" "tbl panel";gap:20px;align-items:start}
+.stage{grid-area:stage;display:flex;flex-direction:column;gap:6px}.panel{grid-area:panel}.tbl{grid-area:tbl}
+.say{background:var(--soft);border-radius:20px;padding:12px 18px;font-size:19px;font-weight:800;margin:0;min-height:3.4em;position:relative}
+.say::after{content:"";position:absolute;bottom:-14px;left:46%;border:14px solid transparent;border-top-color:var(--soft);border-bottom:0}
+.gbot{height:clamp(200px,30vw,320px);margin-top:10px}
+.entry{font:700 clamp(48px,7vw,64px) Fredoka,sans-serif;text-align:center;background:var(--soft);border-radius:20px;padding:6px;margin:12px 0;color:var(--teal);min-height:1.5em}
+.entry.empty{color:var(--mute);opacity:.6}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.pad button{min-height:62px;font:600 30px Fredoka,sans-serif;background:var(--soft);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad .go{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coralD);font-size:24px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.acts .btn{flex:1 1 220px}
+.tcards{display:grid;gap:10px;margin-top:12px}
+.tcard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--soft);border:4px solid var(--line);padding:8px 14px;min-height:72px;font:700 34px Fredoka,sans-serif;text-align:center}
+.tcard.on{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 30%,transparent)}
+.tcard .ans{background:var(--card);border-radius:12px;padding:0 8px;color:var(--teal)}
+.tcard.ok{border-color:var(--ok)}.tcard.bad{border-color:var(--bad)}
+.tcard .fix{grid-column:1/-1;font:800 16px Nunito,sans-serif;color:var(--bad)}
+.tcard .yes{grid-column:1/-1;font:800 16px Nunito,sans-serif;color:var(--ok)}
+.arr{color:var(--mute)}
+.thead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.thead .ghost{font-size:15px;min-height:44px}
+.tscroll{max-height:340px;overflow-y:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font:600 26px Fredoka,sans-serif}
+th{font:800 15px Nunito,sans-serif;color:var(--mute);text-align:center;padding:4px;position:sticky;top:0;background:var(--card)}
+td{text-align:center;padding:6px;border-top:2px dashed var(--line);font-variant-numeric:tabular-nums}
+td.o{color:var(--teal)}
+tr.new td{background:var(--soft)}tr.tst td.o{color:var(--coral)}
+.small{font:800 15px Nunito,sans-serif;color:var(--mute)}
+.empty-row{font:700 17px Nunito,sans-serif;color:var(--mute);padding:20px}
+.legend{font-size:14px;color:var(--mute);font-weight:700;margin:8px 0 0}
+/* win, pass, modal */
+.center{max-width:720px;margin:0 auto;text-align:center}
+.center .gbot{height:clamp(180px,30vh,280px)}
+.big{font-size:clamp(36px,6vw,56px);font-weight:700;margin-top:10px}
+.rulebox{font:600 clamp(22px,3vw,28px) Fredoka,sans-serif;background:var(--soft);border-radius:20px;padding:14px;margin:16px 0}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0 20px}
+.stats span{background:var(--soft);border-radius:99px;padding:6px 16px;font-weight:800}
+.center .acts{justify-content:center}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;padding:16px;z-index:5}
+.modal .card{max-width:460px;width:100%;text-align:center}
+.modal .acts{flex-direction:column;align-items:stretch;margin-top:14px}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+@media(max-width:820px){.gg{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "tbl"}.modes,.two{grid-template-columns:minmax(0,1fr)}.gbot{height:190px}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr);min-height:0;text-align:center}.hbot{height:220px}.lv{grid-template-columns:minmax(0,1fr)}.lv button{min-height:64px}.num{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.b-tok.pop{opacity:1}}
+</style>
+</head>
+<body>
+
+<section id="home" class="band">
+  <div class="hero">
+    <div class="hbot" id="hbot"></div>
+    <div>
+      <h1>Black Box</h1>
+      <p class="lead">Meet a robot who loves math. Numbers go in, the robot follows a secret rule, and new numbers come out. Feed it numbers, spot the pattern, pass the test, then name the rule to win!</p>
+      <div class="hacts"><button class="btn" data-how>How to play</button></div>
+    </div>
+  </div>
+  <div class="modes">
+    <div class="card mode">
+      <h2>Play the computer robot</h2>
+      <p>The robot picks a secret rule. Choose a level.</p>
+      <div class="lv">
+        <button data-lv="easy"><b>Easy</b><span>One step, like +3</span></button>
+        <button data-lv="medium"><b>Medium</b><span>× or −, like ×2 or −5</span></button>
+        <button data-lv="hard"><b>Hard</b><span>Two steps, like ×2 then +1</span></button>
+      </div>
+    </div>
+    <div class="card mode">
+      <h2>Two or more players</h2>
+      <p>One player is the robot and makes up a secret rule. Everyone else tries to crack it. Pass the device around.</p>
+      <button class="btn hot" id="duoBtn">Set up a game</button>
+    </div>
+  </div>
+</section>
+
+<section id="howto" class="band" hidden>
+  <div class="bar"><button class="ghost" id="howBack">← Back</button></div>
+  <h2 class="big">How to play Black Box</h2>
+  <p class="lead">The robot has a secret math rule. It does the same thing to every number you give it. Your job is to figure out the rule!</p>
+  <ol class="steps">
+    <li><span class="t">Feed the robot</span>Tap a number on the keypad, then press <b>Feed!</b> The robot does its rule and shows what comes out.<div class="eg">4 → 7</div></li>
+    <li><span class="t">Look for a pattern</span>Every number you try goes in the <b>In → Out</b> table. Try numbers in order, like 1, 2, 3, and press Sort.<div class="eg">1 → 4, 2 → 5, 3 → 6</div></li>
+    <li><span class="t">Say "I want to guess"</span>Think you know it? Press <b>I want to guess!</b> The robot gives you 3 new numbers.</li>
+    <li><span class="t">Pass the test</span>Type what the robot will turn each number into. You must get all 3 right. If not, the answers go in the table as clues.</li>
+    <li><span class="t">Name the rule</span>Pick +, − or × and a number. Hard rules have two steps. Name it right and you win!<div class="eg">add 3 (+3)</div></li>
+  </ol>
+  <div class="card howx">
+    <h3>Playing with friends</h3>
+    <p>Choose <b>Two or more players</b>. One player is the robot: type everyone's names, make up a secret rule without anyone peeking, then pass the device. The others take turns feeding numbers. When someone wants to guess, tap their name and they take the test. First to name the rule wins!</p>
+    <h3>Stuck?</h3>
+    <p>Press <b>Hint</b> for up to 3 clues. You can also give up and the robot will show its rule.</p>
+  </div>
+  <div class="hacts"><button class="btn hot" id="howGo">Got it!</button></div>
+</section>
+
+<section id="setup" class="band" hidden>
+  <div class="bar"><button class="ghost" data-home>← Home</button><button class="ghost" data-how>How to play</button></div>
+  <div class="two">
+    <div class="card">
+      <h2>Who's playing?</h2>
+      <label for="nRobot">Robot player</label>
+      <input type="text" id="nRobot" maxlength="14" placeholder="Name" autocomplete="off">
+      <label>Guessers</label>
+      <div class="names">
+        <input type="text" class="gname" maxlength="14" placeholder="Player 2" aria-label="Guesser 1" autocomplete="off">
+        <input type="text" class="gname" maxlength="14" placeholder="Player 3 (optional)" aria-label="Guesser 2" autocomplete="off">
+        <input type="text" class="gname" maxlength="14" placeholder="Player 4 (optional)" aria-label="Guesser 3" autocomplete="off">
+        <input type="text" class="gname" maxlength="14" placeholder="Player 5 (optional)" aria-label="Guesser 4" autocomplete="off">
+      </div>
+    </div>
+    <div class="card">
+      <h2>Robot player: make a secret rule</h2>
+      <p class="sub">Don't let the guessers peek! Pick + − or ×, then pick a number. Add a second step to make it trickier.</p>
+      <div class="builder" id="secretB"></div>
+      <div class="acts"><button class="btn hot" id="hideBtn">Hide my rule and pass it on</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="pass" class="band" hidden>
+  <div class="card center">
+    <div class="gbot" id="pbot"></div>
+    <h2 class="big">Shh! The rule is hidden.</h2>
+    <p class="lead" id="passTxt"></p>
+    <div class="acts"><button class="btn hot" id="readyBtn">We're ready!</button></div>
+  </div>
+</section>
+
+<section id="game" class="band" hidden>
+  <div class="bar"><button class="ghost" data-home>← Home</button><span class="chip" id="chip"></span><button class="ghost" data-how>How to play</button></div>
+  <div class="gg">
+    <div class="card stage">
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="gbot" id="gbot"></div>
+    </div>
+    <div class="card panel" id="panel">
+      <div data-ph="feed">
+        <h2>Feed the robot a number</h2>
+        <div class="entry empty" id="entry" aria-live="polite">?</div>
+      </div>
+      <div data-ph="test">
+        <h2>Test time!</h2>
+        <p class="sub" id="testSub">What will the robot turn each number into? Tap a box, then type. Get all 3 right!</p>
+        <div class="tcards" id="tcards"></div>
+      </div>
+      <div data-ph="name">
+        <h2>You passed! Now name the rule.</h2>
+        <p class="sub">Build the rule you think the robot uses.</p>
+        <div class="builder" id="guessB"></div>
+      </div>
+      <div class="pad" id="pad" data-ph="feed test">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="go" class="go" id="goKey">Feed!</button>
+      </div>
+      <div class="acts" data-ph="feed">
+        <button class="btn" id="guessBtn">I want to guess!</button>
+        <button class="ghost" id="hintBtn">Hint</button>
+        <button class="link" id="giveBtn">Give up and show the rule</button>
+      </div>
+      <div class="acts" data-ph="test">
+        <button class="btn hot" id="checkBtn">Check my answers</button>
+        <button class="btn" id="backBtn" hidden>Keep feeding the robot</button>
+      </div>
+      <div class="acts" data-ph="name">
+        <button class="btn hot" id="nameBtn">That's the rule!</button>
+      </div>
+    </div>
+    <div class="card tbl">
+      <div class="thead"><h3>In → Out</h3><button class="ghost" id="sortBtn">Sort smallest first</button></div>
+      <div class="tscroll"><table><thead><tr><th>In</th><th></th><th>Out</th></tr></thead><tbody id="tbody"></tbody></table></div>
+      <p class="legend">Orange answers came from a test.</p>
+    </div>
+  </div>
+</section>
+
+<section id="win" class="band" hidden>
+  <div class="card center">
+    <div class="gbot dance" id="wbot"></div>
+    <h2 class="big" id="winH"></h2>
+    <div class="rulebox" id="winRule"></div>
+    <div class="stats" id="winStats"></div>
+    <div class="acts" id="winBtns"></div>
+  </div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="card" id="mbox" role="dialog" aria-modal="true"></div></div>
+<canvas id="fx" hidden></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SYM={'+':'+','-':'−','x':'×'}, WORD={'+':'add','-':'subtract','x':'multiply by'};
+
+function run(rule,x){let v=x;for(const s of rule){v=s.op==='+'?v+s.n:s.op==='-'?v-s.n:v*s.n;if(v<0)return null}return v}
+const ruleSym=r=>r.map(s=>SYM[s.op]+s.n).join(' then ');
+const ruleWords=r=>r.map(s=>WORD[s.op]+' '+s.n).join(', then ');
+const firstDiff=(a,b,xs)=>xs.find(x=>{const p=run(a,x);return p!==null&&run(b,x)!==p});
+const rng=n=>Array.from({length:n},(_,i)=>i);
+
+function makeRule(lv){
+  if(lv==='easy')return[{op:'+',n:rnd(1,10)}];
+  if(lv==='medium')return Math.random()<.5?[{op:'x',n:rnd(2,5)}]:[{op:'-',n:rnd(2,9)}];
+  const t=rnd(0,2);
+  if(t===0)return[{op:'x',n:rnd(2,4)},{op:'+',n:rnd(1,9)}];
+  if(t===1)return[{op:'x',n:rnd(2,4)},{op:'-',n:rnd(1,5)}];
+  return[{op:'+',n:rnd(1,5)},{op:'x',n:rnd(2,3)}];
+}
+
+const botSVG=id=>`<svg viewBox="0 0 340 300" class="botsvg" role="img" aria-label="A friendly robot with a number screen">
+<ellipse cx="165" cy="287" rx="120" ry="10" class="b-shadow"/>
+<g class="b-all">
+<rect x="92" y="246" width="44" height="34" rx="10" class="b-foot"/><rect x="194" y="246" width="44" height="34" rx="10" class="b-foot"/>
+<circle cx="52" cy="196" r="24" class="b-gear"/><circle cx="52" cy="196" r="9" fill="var(--metal)"/>
+<rect x="268" y="168" width="60" height="40" rx="8" class="b-chute b-ln"/><text x="298" y="193" class="b-lab">OUT</text>
+<path d="M118 6H212L192 62H138Z" class="b-hop b-ln"/><text x="165" y="40" class="b-lab">IN</text>
+<rect x="50" y="58" width="230" height="196" rx="36" class="b-body b-ln"/>
+<rect x="66" y="68" width="198" height="34" rx="17" class="b-edge"/>
+<circle cx="122" cy="112" r="21" class="b-eye b-ln"/><circle cx="208" cy="112" r="21" class="b-eye b-ln"/>
+<circle cx="126" cy="114" r="9" class="b-pup"/><circle cx="212" cy="114" r="9" class="b-pup"/>
+<circle cx="84" cy="146" r="9" class="b-cheek"/><circle cx="246" cy="146" r="9" class="b-cheek"/>
+<rect x="88" y="150" width="154" height="74" rx="16" class="b-scr b-ln"/>
+<text x="165" y="202" class="b-txt" id="${id}Scr">?</text>
+<g class="b-tok" id="${id}Tok"><circle cx="306" cy="242" r="26"/><text x="306" y="250" id="${id}TokT"></text></g>
+</g></svg>`;
+['h','g','p','w'].forEach(p=>$('#'+p+'bot').innerHTML=botSVG(p));
+$('#wScr').textContent='YAY';$('#pScr').textContent='shh';
+
+let S={};
+const screens=['home','howto','setup','pass','game','win'];let back='home';
+function show(id){screens.forEach(s=>$('#'+s).hidden=s!==id);$('#modal').hidden=true;window.scrollTo(0,0)}
+function say(t){$('#say').textContent=t}
+function phase(p){S.phase=p;$$('#panel [data-ph]').forEach(e=>e.hidden=!e.dataset.ph.split(' ').includes(p));$('#goKey').textContent=p==='feed'?'Feed!':'Next'}
+function setScr(v){$('#gScr').textContent=v}
+
+function start(o){
+  S={mode:o.mode,level:o.level,rule:o.rule,rows:[],fed:0,tests:0,hints:0,entry:'',sorted:false,busy:false,
+     robot:o.robot||'Robo',guessers:o.guessers||[],names:o.names};
+  $('#chip').textContent=S.mode==='solo'?S.level[0].toUpperCase()+S.level.slice(1)+' level':S.robot+"'s secret rule";
+  show('game');phase('feed');showEntry();renderTable();setScr('?');$('#gTok').classList.remove('pop');
+  say(S.mode==='solo'?'Beep boop! I have a secret rule. Feed me a number and see what comes out!':`Beep boop! I'm ${S.robot}'s robot. Feed me a number and see what comes out!`);
+}
+
+function showEntry(){const e=$('#entry');e.textContent=S.entry===''?'?':S.entry;e.classList.toggle('empty',S.entry==='')}
+
+function key(k){
+  if(S.busy)return;
+  if(S.phase==='feed'){
+    if(k==='go')return feed();
+    if(k==='del')S.entry=S.entry.slice(0,-1);
+    else if(S.entry.length<3)S.entry=S.entry==='0'?k:S.entry+k;
+    showEntry();
+  }else if(S.phase==='test'){
+    const t=S.test;if(t.done)return;
+    if(k==='go'){
+      const nxt=[1,2,3].map(d=>(t.act+d)%3).find(i=>t.ans[i]==='');
+      if(nxt===undefined){if(t.ans[t.act]!=='')check();}else t.act=nxt;
+    }else if(k==='del')t.ans[t.act]=t.ans[t.act].slice(0,-1);
+    else if(t.ans[t.act].length<5)t.ans[t.act]=t.ans[t.act]==='0'?k:t.ans[t.act]+k;
+    renderTest();
+  }
+}
+
+function feed(){
+  if(S.entry==='')return say('Type a number first, then press Feed!');
+  const x=+S.entry,y=run(S.rule,x);S.entry='';showEntry();S.busy=true;S.fed++;
+  const tok=$('#gTok'),bot=$('#gbot');tok.classList.remove('pop');setScr(x);say(x+' goes in... whirr, whirr...');bot.classList.add('think');
+  setTimeout(()=>{
+    bot.classList.remove('think');S.busy=false;
+    if(y===null){setScr('?');say(`Beep! ${x} is too small for my rule. Try a bigger number!`)}
+    else{setScr(y);$('#gTokT').textContent=y;void tok.getBBox();requestAnimationFrame(()=>tok.classList.add('pop'));
+      say(pick(['Beep! ','Boop! ','Ding! ','Whirr! ','Bleep! '])+`${x} goes in, ${y} comes out!`)}
+    if(!S.rows.some(r=>r.x===x))S.rows.push({x,y});
+    renderTable(x);
+  },RM?150:800);
+}
+
+function renderTable(hl){
+  const rows=[...S.rows];if(S.sorted)rows.sort((a,b)=>a.x-b.x);else rows.reverse();
+  $('#tbody').innerHTML=rows.length?rows.map(r=>`<tr class="${r.x===hl?'new':''} ${r.t?'tst':''}"><td>${r.x}</td><td class="arr">→</td><td class="o">${r.y===null?'<span class="small">too small</span>':r.y}</td></tr>`).join('')
+    :'<tr><td colspan="3" class="empty-row">Nothing yet. Feed the robot a number!</td></tr>';
+  $('#sortBtn').textContent=S.sorted?'Show newest first':'Sort smallest first';
+}
+
+function wantGuess(){
+  if(S.busy)return;
+  if(S.rows.filter(r=>r.y!==null).length<2)return say('Feed me at least 2 numbers first, so you have some clues!');
+  if(S.mode==='duo'&&S.guessers.length>1){
+    modal('<h2>Who wants to guess?</h2>',S.guessers.map((g,i)=>`<button class="btn" data-g="${i}">${esc(g)}</button>`).join(''));
+    $$('#mbox [data-g]').forEach(b=>b.onclick=()=>{$('#modal').hidden=true;startTest(S.guessers[+b.dataset.g])});
+  }else startTest(S.guessers[0]||null);
+}
+
+function startTest(who){
+  S.who=who;S.tests++;
+  const used=new Set(S.rows.map(r=>r.x)),ok=x=>!used.has(x)&&run(S.rule,x)!==null;
+  let c=rng(S.level==='hard'?13:21).filter(ok);
+  for(let x=21;c.length<3&&x<=200;x++)if(ok(x))c.push(x);
+  S.test={nums:shuffle(c).slice(0,3),ans:['','',''],act:0,done:false};
+  $('#checkBtn').hidden=false;$('#backBtn').hidden=true;
+  $('#testSub').textContent=(who?who+', what':'What')+' will the robot turn each number into? Tap a box, then type. Get all 3 right!';
+  phase('test');renderTest();setScr('?');$('#gTok').classList.remove('pop');
+  say((who?who+', h':'H')+'ere is your test! Tell me what comes out for each number.');
+}
+
+function renderTest(){
+  const t=S.test;
+  $('#tcards').innerHTML=t.nums.map((n,i)=>{
+    const st=t.done?(t.ok[i]?'ok':'bad'):(i===t.act?'on':'');
+    return `<button class="tcard ${st}" data-i="${i}" aria-label="Robot input ${n}, your answer ${t.ans[i]||'blank'}"><span>${n}</span><span class="arr">→</span><span class="ans">${t.ans[i]===''?'?':t.ans[i]}</span>${t.done?(t.ok[i]?'<span class="yes">✓ Right!</span>':`<span class="fix">✗ The robot makes ${run(S.rule,n)}</span>`):''}</button>`}).join('');
+  $('#checkBtn').disabled=t.done||t.ans.some(a=>a==='');
+}
+
+function check(){
+  const t=S.test;if(t.done)return;
+  t.ok=t.nums.map((n,i)=>+t.ans[i]===run(S.rule,n));t.done=true;renderTest();
+  const k=t.ok.filter(Boolean).length;$('#pad').hidden=true;
+  t.nums.forEach(n=>{if(!S.rows.some(r=>r.x===n))S.rows.push({x:n,y:run(S.rule,n),t:1})});
+  if(k===3){
+    say('All 3 right! Amazing! Now tell me my rule.');$('#gbot').classList.add('dance');
+    setTimeout(()=>{$('#gbot').classList.remove('dance');S.gs={steps:[{op:'+',n:1}]};builder($('#guessB'),S.gs);phase('name')},RM?300:1500);
+  }else{
+    renderTable();$('#checkBtn').hidden=true;$('#backBtn').hidden=false;
+    say(`You got ${k} out of 3. ${k?'So close!':'Not this time!'} I put the answers in the table. Keep feeding me clues.`);
+  }
+}
+
+function nameRule(){
+  const g=S.gs.steps,xs=[...S.rows.filter(r=>r.y!==null).map(r=>r.x),...rng(41)];
+  const x=firstDiff(S.rule,g,xs);
+  if(x===undefined)return win();
+  const gv=run(g,x);
+  say(gv===null?`Hmm, your rule can't handle ${x}, but mine turns it into ${run(S.rule,x)}. Try again!`
+    :`Hmm, your rule turns ${x} into ${gv}, but I turn it into ${run(S.rule,x)}. Try again!`);
+}
+
+function win(){
+  show('win');
+  $('#winH').textContent=S.mode==='duo'?`${S.who||'You'} cracked ${S.robot}'s rule!`:'You cracked the code!';
+  $('#winRule').textContent=`The rule: ${ruleWords(S.rule)}  (${ruleSym(S.rule)})`;
+  $('#winStats').innerHTML=`<span>Numbers fed: ${S.fed}</span><span>Tests taken: ${S.tests}</span>`+(S.mode==='solo'?`<span>Hints used: ${S.hints}</span>`:'');
+  const nx={easy:'medium',medium:'hard'}[S.level];
+  $('#winBtns').innerHTML=S.mode==='solo'
+    ?`<button class="btn hot" id="again">Play again</button>${nx?`<button class="btn" id="harder">Try ${nx}</button>`:''}<button class="ghost" data-home>Home</button>`
+    :`<button class="btn hot" id="again">New secret rule</button><button class="ghost" data-home>Home</button>`;
+  $('#again').onclick=()=>S.mode==='solo'?start({mode:'solo',level:S.level,rule:makeRule(S.level)}):openSetup();
+  if(nx)$('#harder').onclick=()=>start({mode:'solo',level:nx,rule:makeRule(nx)});
+  confetti();
+}
+
+function hint(){
+  const r=S.rule,f=r[0];let t;
+  if(S.hints===0)t='Try feeding me numbers in order, like 1, 2, 3, 4. Then sort the table and look for a pattern!';
+  else if(S.hints===1)t=r.length>1?'My rule has two steps! Look at how much the output jumps each time the input goes up by 1.'
+    :f.op==='x'?'Look at how much the output jumps each time the input goes up by 1.':'Compare each output with its input. Is the difference always the same?';
+  else if(S.hints===2)t=r.length>1?`My first step is to ${WORD[f.op]} something. What could the second step be?`
+    :`My rule uses ${f.op==='+'?'adding (+)':f.op==='-'?'taking away (−)':'multiplying (×)'}. Which number?`;
+  else return say("That's all my hints! You can do it!");
+  S.hints++;say('Hint: '+t);
+}
+
+function giveUp(){
+  modal('<h2>Give up?</h2><p>The robot will show its secret rule.</p>',
+    '<button class="btn hot" id="mShow">Show the rule</button><button class="ghost" id="mNo">Keep playing</button>');
+  $('#mNo').onclick=()=>$('#modal').hidden=true;
+  $('#mShow').onclick=()=>{modal(`<h2>My rule was</h2><div class="rulebox">${ruleWords(S.rule)}<br>(${ruleSym(S.rule)})</div>`,
+    S.mode==='solo'?'<button class="btn hot" id="mNew">New robot</button><button class="ghost" data-home>Home</button>'
+    :'<button class="btn hot" id="mNew">New secret rule</button><button class="ghost" data-home>Home</button>');
+    $('#mNew').onclick=()=>S.mode==='solo'?start({mode:'solo',level:S.level,rule:makeRule(S.level)}):openSetup()};
+}
+
+function modal(head,btns){$('#mbox').innerHTML=head+'<div class="acts">'+btns+'</div>';$('#modal').hidden=false;$('#mbox button')?.focus()}
+
+function builder(el,st){
+  const draw=()=>{
+    el.innerHTML=st.steps.map((s,i)=>`<div class="step" data-i="${i}"><span class="slab">${st.steps.length>1?'Step '+(i+1):'The rule'}</span>
+      <div class="ops">${['+','-','x'].map(o=>`<button type="button" class="op ${s.op===o?'on':''}" data-op="${o}" aria-label="${WORD[o]}" aria-pressed="${s.op===o}">${SYM[o]}</button>`).join('')}</div>
+      <div class="num"><button type="button" data-d="-1" aria-label="Smaller number">▼</button><output>${s.n}</output><button type="button" data-d="1" aria-label="Bigger number">▲</button></div></div>`).join('')
+      +`<button type="button" class="ghost addstep">${st.steps.length>1?'Remove step 2':'Add a second step'}</button>
+      <p class="rsay">Rule: <b>${ruleWords(st.steps)}</b> (${ruleSym(st.steps)})</p>`;
+  };
+  el.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('addstep')){if(st.steps.length>1)st.steps.pop();else st.steps.push({op:'+',n:1})}
+    else{const s=st.steps[+b.closest('.step').dataset.i];if(b.dataset.op)s.op=b.dataset.op;else s.n+=+b.dataset.d;
+      const[lo,hi]=s.op==='x'?[2,10]:[1,20];s.n=Math.max(lo,Math.min(hi,s.n))}
+    draw();
+  };
+  draw();
+}
+
+let secret;
+function openSetup(){secret={steps:[{op:'+',n:2}]};builder($('#secretB'),secret);show('setup');if(S.names){$('#nRobot').value=S.names.robot;$$('.gname').forEach((e,i)=>e.value=S.names.g[i]||'')}}
+$('#hideBtn').onclick=()=>{
+  const robot=$('#nRobot').value.trim()||'Robot',g=$$('.gname').map(e=>e.value.trim());
+  const guessers=g.filter(Boolean);if(!guessers.length)guessers.push('Guesser');
+  S.pending={mode:'duo',level:'duo',rule:secret.steps.map(s=>({...s})),robot,guessers,names:{robot:$('#nRobot').value.trim(),g}};
+  $('#passTxt').textContent=`Pass the device to ${guessers.length>1?guessers.slice(0,-1).join(', ')+' and '+guessers.at(-1):guessers[0]}. Feed the robot numbers and crack ${robot}'s rule!`;
+  show('pass');
+};
+$('#readyBtn').onclick=()=>start(S.pending);
+$('#duoBtn').onclick=openSetup;
+$$('.lv button').forEach(b=>b.onclick=()=>start({mode:'solo',level:b.dataset.lv,rule:makeRule(b.dataset.lv)}));
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))show('home');
+  if(e.target.closest('[data-how]')){back=screens.find(x=>!$('#'+x).hidden)||'home';show('howto')}});
+$('#howBack').onclick=$('#howGo').onclick=()=>show(back);
+$('#pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+$('#tcards').onclick=e=>{const b=e.target.closest('.tcard');if(b&&!S.test.done){S.test.act=+b.dataset.i;renderTest()}};
+$('#checkBtn').onclick=check;
+$('#backBtn').onclick=()=>{phase('feed');say('Okay! Feed me more numbers. Look at the table for clues.')};
+$('#guessBtn').onclick=wantGuess;$('#hintBtn').onclick=hint;$('#giveBtn').onclick=giveUp;$('#nameBtn').onclick=nameRule;
+$('#sortBtn').onclick=()=>{S.sorted=!S.sorted;renderTable()};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').hidden=true};
+document.addEventListener('keydown',e=>{
+  if($('#game').hidden||!$('#modal').hidden||e.target.matches('input'))return;
+  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');
+  else if(e.key==='Enter'){const b=e.target.closest('button');if(b&&!b.closest('#pad')&&b.offsetParent)return;key('go')}else return;
+  e.preventDefault();
+});
+
+function confetti(){
+  if(RM)return;
+  const c=$('#fx'),x=c.getContext('2d');c.hidden=false;
+  const W=c.width=innerWidth,H=c.height=innerHeight,cols=['#f2522f','#11807e','#ffb21e','#ffffff','#7dd3fc','#22a6a2'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:Math.random()*4-2,vy:2+Math.random()*4,r:Math.random()*6.28,vr:Math.random()*.3-.15,s:6+Math.random()*8,c:pick(cols)}));
+  const t0=performance.now();
+  const step=t=>{x.clearRect(0,0,W,H);
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+    if(t-t0<4500)requestAnimationFrame(step);else{x.clearRect(0,0,W,H);c.hidden=true}};
+  requestAnimationFrame(step);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Square Hunt 11 to 30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a graph-paper desk. Dot board on the left, number cards and workings on the right, the square-number tester underneath. Single light theme by choice. */
+:root{
+  color-scheme: light;
+  --paper:#e9f1f5;
+  --card:#ffffff;
+  --ink:#16324a;
+  --ink-soft:#56708a;
+  --line:#c3d5e0;
+  --square:#e8452c;      /* the square you draw */
+  --tri-a:#f6b91a;       /* corner triangles, pair one */
+  --tri-b:#3aa0d8;       /* corner triangles, pair two */
+  --yes:#1f9d63;
+  --no:#8292a0;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:28px 28px;
+  color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  padding:20px 16px 48px;
+}
+.wrap{max-width:1060px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;max-width:62ch;font-weight:700;color:var(--ink-soft)}
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:800px){.main{grid-template-columns:1fr}}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
+.side{display:flex;flex-direction:column;gap:18px}
+h2{font-family:var(--display);font-weight:800;font-size:22px;margin:0 0 8px;line-height:1.1}
+.small{font-size:15px;color:var(--ink-soft);font-weight:700}
+
+/* board */
+#board{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none}
+.gridline{stroke:var(--line);stroke-width:1}
+.dot{fill:var(--ink)}
+.dot.sel{fill:var(--square);r:10}
+.hit{fill:transparent;cursor:pointer}
+.hit:focus-visible{outline:none;stroke:var(--tri-b);stroke-width:3}
+#sq{fill:var(--square);fill-opacity:.28;stroke:var(--square);stroke-width:5;stroke-linejoin:round}
+#prev{fill:none;stroke:var(--square);stroke-width:3;stroke-dasharray:7 7;opacity:.6}
+#bbox{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:4 5}
+.tri0{fill:var(--tri-a);fill-opacity:.55}
+.tri1{fill:var(--tri-b);fill-opacity:.45}
+.boardbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:10px}
+.boardbar label{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}
+.boardbar input{width:20px;height:20px;accent-color:var(--square)}
+#tip{font-weight:800;min-height:1.45em;margin:0 0 8px}
+
+/* number cards */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tile{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;padding:10px 0 8px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;position:relative}
+.tile:hover{background:#fff6d9}
+.tile:focus-visible,button:focus-visible{outline:3px solid var(--tri-b);outline-offset:2px}
+.tile.pick{box-shadow:0 0 0 4px var(--tri-a)}
+.tile.yes{background:var(--yes);color:#fff;border-color:var(--yes)}
+.tile.no{background:#e6ebef;color:var(--no);border-color:var(--no);text-decoration:line-through;text-decoration-thickness:3px}
+.tile small{display:block;font-family:var(--body);font-size:11px;font-weight:800;letter-spacing:.04em;margin-top:3px;text-decoration:none}
+.progress{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;flex-wrap:wrap}
+#win{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--yes);color:#fff;font-weight:800}
+#win.on{display:block}
+
+/* workings */
+.area{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--square);font-variant-numeric:tabular-nums}
+ol.steps{margin:10px 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-weight:700}
+.steps b{font-variant-numeric:tabular-nums}
+.swatch{display:inline-block;width:.8em;height:.8em;border-radius:3px;vertical-align:-.05em;margin-right:2px}
+.short{margin-top:10px;padding:8px 12px;border-radius:10px;background:#fff1ee;border:2px dashed var(--square);font-weight:800;font-variant-numeric:tabular-nums}
+#verdict{margin:10px 0 0;font-weight:800}
+
+/* tester */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:800px){.lower{grid-template-columns:1fr}}
+button.go{font-family:var(--display);font-weight:800;font-size:18px;padding:8px 16px 6px;border:2px solid var(--ink);border-radius:10px;background:var(--tri-a);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button.plain{font:inherit;font-weight:800;background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer;padding:4px}
+#rows{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}
+#rows li{padding:6px 10px;border-radius:8px;background:#f0f4f7}
+#rows li.ok{background:#dff5ea;color:#12653f}
+#rows li.bad{color:var(--ink-soft)}
+#testEnd{margin:10px 0 0;font-weight:800}
+.tablewrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;font-variant-numeric:tabular-nums;font-weight:800}
+th,td{width:44px;height:40px;text-align:center;border-radius:8px}
+th{background:var(--ink);color:#fff;font-family:var(--display)}
+th.corner{background:none;color:var(--ink-soft);font-family:var(--body);font-size:12px}
+td{background:#eef2f5;color:var(--no)}
+td.in{background:#ffe9a6;color:var(--ink)}
+td button{all:unset;display:block;width:100%;line-height:40px;cursor:pointer;border-radius:8px}
+td button:hover{background:var(--tri-a)}
+td button:focus-visible{outline:3px solid var(--tri-b)}
+@media (prefers-reduced-motion:no-preference){
+  .tile.yes,.tile.no{animation:pop .3s ease-out}
+  @keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Square Hunt 11 to 30</h1>
+    <p>Can you draw a square with its corners on the dots and area 11? 12? 13? All the way to 30? Squares can sit straight or tilted. Sort every number card: can be made, or can't.</p>
+  </header>
+
+  <div class="main">
+    <section class="card" aria-label="Dot board">
+      <p id="tip">Tap one dot, then another dot. That is one side of your square.</p>
+      <svg id="board" viewBox="0 0 400 400" role="img" aria-label="8 by 8 grid of dots">
+        <g id="lines"></g>
+        <g id="explain"></g>
+        <polygon id="sq" points=""></polygon>
+        <polygon id="prev" points=""></polygon>
+        <g id="dots"></g>
+        <g id="hits"></g>
+      </svg>
+      <div class="boardbar">
+        <label for="showBox"><input type="checkbox" id="showBox" checked> Show the big box and triangles</label>
+        <button class="plain" id="reset" type="button">Start the hunt over</button>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-label="Number cards">
+        <h2>Number cards</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="progress">
+          <span class="small" id="count">Sorted 0 of 20</span>
+          <span class="small">Green = made it. Grey = can't be made.</span>
+        </div>
+        <div id="win">All 20 sorted! 8 numbers can be made and 12 can't.</div>
+      </section>
+
+      <section class="card" aria-live="polite">
+        <h2 id="workTitle">How big is this square?</h2>
+        <div class="area" id="areaNum">5</div>
+        <ol class="steps" id="steps"></ol>
+        <div class="short" id="short"></div>
+        <p id="verdict"></p>
+      </section>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="card" aria-live="polite">
+      <h2>Number tester</h2>
+      <p class="small" style="margin:0 0 10px">Every square's area is <b>across × across + up × up</b>. So the area is always two square numbers added together. Tap a number card, then test it.</p>
+      <button class="go" id="testBtn" type="button">Test 11</button>
+      <ul id="rows"></ul>
+      <p id="testEnd"></p>
+    </section>
+
+    <section class="card">
+      <h2>The secret table</h2>
+      <p class="small" style="margin:0 0 10px">Square numbers are 0, 1, 4, 9, 16, 25. The table adds two of them. Yellow answers are between 11 and 30. Tap one to see its square.</p>
+      <div class="tablewrap"><table id="table"></table></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var N=7, M=32, S=48, NS="http://www.w3.org/2000/svg";
+  var LO=11, HI=30;
+  var $=function(id){return document.getElementById(id)};
+  function px(v){return M+v*S}
+  function el(name,attrs,parent){var e=document.createElementNS(NS,name);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+  function isSq(n){var r=Math.round(Math.sqrt(n));return r*r===n?r:-1}
+  function possible(n){for(var k=0;k*k<=n;k++){if(isSq(n-k*k)>=0)return true}return false}
+
+  var state={}; // n -> "yes" | "no"
+  try{var s=JSON.parse(localStorage.getItem("squareHunt")||"{}");if(s&&typeof s==="object")state=s}catch(e){}
+  function save(){try{localStorage.setItem("squareHunt",JSON.stringify(state))}catch(e){}}
+
+  var selDot=null, cur=null, picked=LO;
+
+  // ---- board ----
+  for(var i=0;i<=N;i++){
+    el("line",{x1:px(i),y1:px(0),x2:px(i),y2:px(N),"class":"gridline"},$("lines"));
+    el("line",{x1:px(0),y1:px(i),x2:px(N),y2:px(i),"class":"gridline"},$("lines"));
+  }
+  var dotEls={};
+  for(var y=0;y<=N;y++)for(var x=0;x<=N;x++){
+    dotEls[x+","+y]=el("circle",{cx:px(x),cy:px(y),r:6,"class":"dot"},$("dots"));
+    var h=el("circle",{cx:px(x),cy:px(y),r:22,"class":"hit",tabindex:0,role:"button","aria-label":"dot column "+(x+1)+" row "+(y+1)},$("hits"));
+    (function(x,y,h){
+      h.addEventListener("click",function(){tap(x,y)});
+      h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(x,y)}});
+      h.addEventListener("pointerenter",function(){preview(x,y)});
+    })(x,y,h);
+  }
+  $("board").addEventListener("pointerleave",function(){$("prev").setAttribute("points","")});
+
+  function build(ax,ay,bx,by){
+    var dx=bx-ax, dy=by-ay;
+    if(dx===0&&dy===0)return null;
+    var rots=[[-dy,dx],[dy,-dx]];
+    for(var i=0;i<2;i++){
+      var r=rots[i], p=[[ax,ay],[bx,by],[bx+r[0],by+r[1]],[ax+r[0],ay+r[1]]];
+      if(p.every(function(q){return q[0]>=0&&q[0]<=N&&q[1]>=0&&q[1]<=N}))
+        return {pts:p,a:Math.abs(dx),b:Math.abs(dy)};
+    }
+    return null;
+  }
+  function ptsStr(p){return p.map(function(q){return px(q[0])+","+px(q[1])}).join(" ")}
+
+  function preview(x,y){
+    if(!selDot){return}
+    var q=build(selDot[0],selDot[1],x,y);
+    $("prev").setAttribute("points",q?ptsStr(q.pts):"");
+  }
+  function tap(x,y){
+    if(!selDot){
+      selDot=[x,y];
+      dotEls[x+","+y].classList.add("sel");
+      $("tip").textContent="Now tap a second dot to finish the side.";
+      return;
+    }
+    var a=selDot; dotEls[a[0]+","+a[1]].classList.remove("sel"); selDot=null;
+    $("prev").setAttribute("points","");
+    if(a[0]===x&&a[1]===y){$("tip").textContent="Tap one dot, then another dot. That is one side of your square.";return}
+    var q=build(a[0],a[1],x,y);
+    if(!q){$("tip").textContent="That square falls off the board. Try a shorter side or start nearer the middle.";return}
+    $("tip").textContent="Tap two more dots to draw another square.";
+    show(q,false);
+  }
+
+  function show(q,isExample){
+    cur=q;
+    $("sq").setAttribute("points",ptsStr(q.pts));
+    drawExplain();
+    var a=q.a,b=q.b,area=a*a+b*b;
+    $("workTitle").textContent=isExample?"Example: how big is this square?":"How big is your square?";
+    $("areaNum").textContent="Area "+area;
+    var steps=$("steps"); steps.innerHTML="";
+    function li(html){var e=document.createElement("li");e.innerHTML=html;steps.appendChild(e)}
+    if(a===0||b===0){
+      var s=a+b;
+      li("This square sits straight. Each side is <b>"+s+"</b> long.");
+      li("Count the little squares inside: <b>"+s+" × "+s+" = "+area+"</b>.");
+      $("short").innerHTML="Shortcut: "+s+" × "+s+" + 0 × 0 = <b>"+area+"</b>";
+    }else{
+      var big=a+b;
+      li("The side goes <b>"+a+" across</b> and <b>"+b+" up</b>. It is tilted.");
+      li("Put a big box around it. The box is <b>"+big+" × "+big+" = "+big*big+"</b> little squares.");
+      li("Cut off the 4 corner triangles. Two triangles <span class='swatch' style='background:var(--tri-a)'></span>make one "+a+" × "+b+" rectangle, and the other two <span class='swatch' style='background:var(--tri-b)'></span>make one more: <b>"+a*b+" + "+a*b+" = "+2*a*b+"</b>.");
+      li("Box take away triangles: <b>"+big*big+" − "+2*a*b+" = "+area+"</b>.");
+      $("short").innerHTML="Shortcut: "+a+" × "+a+" + "+b+" × "+b+" = "+a*a+" + "+b*b+" = <b>"+area+"</b>";
+    }
+    var v=$("verdict");
+    if(isExample){v.textContent="Area 5 is too small for the hunt. Draw a bigger one!"}
+    else if(area<LO){v.textContent=area+" is smaller than 11. Make a bigger square."}
+    else if(area>HI){v.textContent=area+" is bigger than 30. Make a smaller square."}
+    else if(state[area]==="yes"){v.textContent="You already have "+area+". Hunt for a new number!"}
+    else{state[area]="yes";save();v.textContent="You made "+area+"! Its card turns green.";pick(area);renderTiles()}
+  }
+
+  function drawExplain(){
+    var g=$("explain"); g.innerHTML="";
+    if(!cur||!$("showBox").checked||cur.a===0||cur.b===0)return;
+    var p=cur.pts, xs=p.map(function(q){return q[0]}), ys=p.map(function(q){return q[1]});
+    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    for(var i=0;i<4;i++){
+      var A=p[i],B=p[(i+1)%4], c1=[A[0],B[1]], c2=[B[0],A[1]];
+      var corner=function(c){return (c[0]===x0||c[0]===x1)&&(c[1]===y0||c[1]===y1)};
+      var C=corner(c1)?c1:c2;
+      el("polygon",{points:ptsStr([A,B,C]),"class":"tri"+(i%2)},g);
+    }
+    el("rect",{id:"bbox",x:px(x0),y:px(y0),width:(x1-x0)*S,height:(y1-y0)*S},g);
+  }
+  $("showBox").addEventListener("change",drawExplain);
+
+  // ---- number cards ----
+  var tileEls={};
+  for(var n=LO;n<=HI;n++){(function(n){
+    var b=document.createElement("button");b.type="button";b.className="tile";
+    b.addEventListener("click",function(){pick(n);clearTest()});
+    $("tiles").appendChild(b);tileEls[n]=b;
+  })(n)}
+  function renderTiles(){
+    var done=0;
+    for(var n=LO;n<=HI;n++){
+      var b=tileEls[n], st=state[n];
+      b.className="tile"+(st?" "+st:"")+(n===picked?" pick":"");
+      b.innerHTML=n+"<small>"+(st==="yes"?"MADE":st==="no"?"CAN'T":"?")+"</small>";
+      b.setAttribute("aria-label",n+(st==="yes"?", made":st==="no"?", can't be made":", not sorted yet"));
+      if(st)done++;
+    }
+    $("count").textContent="Sorted "+done+" of 20";
+    $("win").classList.toggle("on",done===20);
+  }
+  function pick(n){picked=n;$("testBtn").textContent="Test "+n;renderTiles()}
+  function clearTest(){$("rows").innerHTML="";$("testEnd").textContent=""}
+
+  // ---- tester ----
+  $("testBtn").addEventListener("click",function(){
+    var n=picked, rows=$("rows"), hit=null; rows.innerHTML="";
+    for(var k=0;k*k<=n;k++){
+      var r=n-k*k, s=isSq(r), li=document.createElement("li");
+      if(s>=0){li.className="ok";li.textContent=n+" − "+k*k+" = "+r+"   ✓  "+r+" is "+s+" × "+s;if(!hit)hit=[k,s]}
+      else{li.className="bad";li.textContent=n+" − "+k*k+" = "+r+"   ✗  "+r+" is not a square number"}
+      rows.appendChild(li);
+    }
+    if(hit){
+      $("testEnd").textContent=state[n]==="yes"
+        ? n+" works, and you already drew it!"
+        : n+" works! Draw a side that goes "+hit[0]+" across and "+hit[1]+" up.";
+    }else{
+      $("testEnd").textContent="Nothing left over is a square number, so no square has area "+n+". Its card turns grey.";
+      state[n]="no";save();renderTiles();
+    }
+  });
+
+  // ---- secret table ----
+  (function(){
+    var t=$("table"), html="<tr><th class='corner'>+</th>";
+    for(var a=0;a<=5;a++)html+="<th scope='col'>"+a*a+"</th>";
+    html+="</tr>";
+    for(var b=0;b<=5;b++){
+      html+="<tr><th scope='row'>"+b*b+"</th>";
+      for(var a=0;a<=5;a++){
+        var v=a*a+b*b;
+        if(v>=LO&&v<=HI)html+="<td class='in'><button type='button' data-a='"+a+"' data-b='"+b+"' aria-label='"+a*a+" plus "+b*b+" equals "+v+", show the square'>"+v+"</button></td>";
+        else html+="<td>"+v+"</td>";
+      }
+      html+="</tr>";
+    }
+    t.innerHTML=html;
+    t.addEventListener("click",function(e){
+      var btn=e.target.closest("button");if(!btn)return;
+      var a=+btn.dataset.a,b=+btn.dataset.b;
+      var q=build(b,0,b+a,b);
+      if(q){show(q,false);$("tip").textContent="Here it is: "+a+" across and "+b+" up.";$("board").scrollIntoView({behavior:"smooth",block:"nearest"})}
+    });
+  })();
+
+  $("reset").addEventListener("click",function(){
+    state={};save();picked=LO;clearTest();pick(LO);
+    show(build(2,3,3,1),true);
+    $("tip").textContent="Tap one dot, then another dot. That is one side of your square.";
+  });
+
+  pick(LO);
+  show(build(2,3,3,1),true);
+})();
+</script>
+
+<!-- How-to-play help (added for the project rules) -->
+<style>
+#htp-btn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;
+ font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;min-height:44px;border:0;border-radius:999px;
+ background:#3b5bdb;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#htp-ov{position:fixed;inset:0;z-index:9999;background:rgba(20,25,45,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#htp-ov.on{display:flex}
+#htp-box{background:#fff;color:#1d2433;max-width:520px;width:100%;max-height:85vh;overflow:auto;border-radius:18px;padding:20px 22px;
+ font:500 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#htp-box h2{margin:0 0 10px;font-size:22px} #htp-box ol{margin:0 0 14px;padding-left:22px} #htp-box li{margin:6px 0}
+#htp-close{font:700 17px system-ui,sans-serif;min-height:44px;width:100%;border:0;border-radius:12px;background:#3b5bdb;color:#fff;cursor:pointer}
+@media print{#htp-btn,#htp-ov{display:none!important}}
+</style>
+<button id="htp-btn" type="button" aria-haspopup="dialog">❓ How to play</button>
+<div id="htp-ov" role="dialog" aria-modal="true" aria-labelledby="htp-h"><div id="htp-box">
+<h2 id="htp-h">How to play Square Hunt 11 to 30</h2><ol><li>Your mission: find which numbers from 11 to 30 can be the <b>area of a square</b> whose corners sit on the dots.</li><li>Tap one dot, then another dot. That is one side of your square, and the game draws the rest.</li><li>Squares can sit straight <b>or tilted</b>. Tilted squares make new areas!</li><li>Tap <b>Show the big box and triangles</b> to see how the area is worked out.</li><li>Sort every number card into <b>can be made</b> or <b>can’t</b>. Use the <b>Number tester</b> and the <b>secret table</b> to check your thinking.</li></ol>
+<button id="htp-close" type="button">Got it, let's play!</button></div></div>
+<script>(function(){var o=document.getElementById('htp-ov');
+document.getElementById('htp-btn').onclick=function(){o.classList.add('on')};
+document.getElementById('htp-close').onclick=function(){o.classList.remove('on')};
+o.onclick=function(e){if(e.target===o)o.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')o.classList.remove('on')});})();</script>
+</body>
+</html>

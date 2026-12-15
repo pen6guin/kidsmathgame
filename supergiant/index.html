@@ -1,0 +1,322 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Supergiant Tables</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: the giants' square room seen from above, big, at the top; one task at a time beside it (stacks on phones). Wooden tables, a gold long edge on every table, free floor glows green. */
+:root{
+  --bg:#eaf0f4; --panel:#ffffff; --panel-2:#f1f5f8; --line:#c9d5de;
+  --ink:#1d2a36; --muted:#5b6b79;
+  --floor:#dbe5ec; --floor-line:#c7d4de; --wall:#3b4c5c;
+  --wood:#c98a4b; --wood-edge:#8a5527; --gold:#f0b21a;
+  --free:#3fb37a; --free-fill:rgba(63,179,122,.22); --free-2:#2f8fd6; --free-2-fill:rgba(47,143,214,.2);
+  --good:#21985d; --oops:#d4475f; --btn:#2f3f8f; --btn-ink:#ffffff; --btn-shadow:#1d2963;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141b22; --panel:#1d2630; --panel-2:#26313d; --line:#364554;
+  --ink:#edf2f6; --muted:#a3b2bf;
+  --floor:#24303b; --floor-line:#2e3b48; --wall:#8ea2b4;
+  --wood:#c98a4b; --wood-edge:#e2a86d; --gold:#f5c443;
+  --free:#55cf93; --free-fill:rgba(85,207,147,.22); --free-2:#5fb0ef; --free-2-fill:rgba(95,176,239,.22);
+  --good:#5fd39a; --oops:#ff7d93; --btn:#9fb2ff; --btn-ink:#121a3d; --btn-shadow:#5c6fc0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141b22; --panel:#1d2630; --panel-2:#26313d; --line:#364554;
+  --ink:#edf2f6; --muted:#a3b2bf;
+  --floor:#24303b; --floor-line:#2e3b48; --wall:#8ea2b4;
+  --wood:#c98a4b; --wood-edge:#e2a86d; --gold:#f5c443;
+  --free:#55cf93; --free-fill:rgba(85,207,147,.22); --free-2:#5fb0ef; --free-2-fill:rgba(95,176,239,.22);
+  --good:#5fd39a; --oops:#ff7d93; --btn:#9fb2ff; --btn-ink:#121a3d; --btn-shadow:#5c6fc0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:940px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,3rem);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.lede{color:var(--muted);max-width:62ch}
+.qs{display:grid;gap:6px;margin:0;padding-left:1.3em;max-width:62ch}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.main{grid-template-columns:1fr}}
+.room-card{background:var(--panel);border-radius:24px;padding:16px;border:2px solid var(--line);display:grid;gap:10px}
+svg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
+.floor{fill:var(--floor)} .tile{stroke:var(--floor-line);stroke-width:1;fill:none}
+.wall{fill:none;stroke:var(--wall);stroke-width:6;stroke-linejoin:round}
+.table{transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .4s;opacity:0}
+.table.on{opacity:1}
+.table polygon{fill:var(--wood);stroke:var(--wood-edge);stroke-width:2;stroke-linejoin:round}
+.table .hyp{stroke:var(--gold);stroke-width:6;stroke-linecap:round}
+.table.glow polygon{stroke:var(--btn);stroke-width:4;animation:pulse 1s ease-in-out infinite}
+.table.glow{cursor:pointer}
+@keyframes pulse{50%{stroke-width:7}}
+.spot{cursor:pointer}
+.spot circle{fill:var(--btn);opacity:.85;animation:pulse2 1.2s ease-in-out infinite}
+.spot text{fill:var(--btn-ink);font:800 18px var(--display);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+@keyframes pulse2{50%{opacity:.45}}
+.spot:focus-visible circle,.table:focus-visible polygon{stroke:var(--ink);stroke-width:4}
+.free{fill:var(--free-fill);stroke:var(--free);stroke-width:3;stroke-dasharray:8 6;transition:opacity .5s;opacity:0}
+.free.b2{fill:var(--free-2-fill);stroke:var(--free-2)}
+.free.on{opacity:1}
+.flab{font:800 15px var(--display);fill:var(--ink);text-anchor:middle;dominant-baseline:central;transition:opacity .5s;opacity:0;pointer-events:none}
+.flab.on{opacity:1}
+
+.slider{display:grid;gap:4px;background:var(--panel-2);border-radius:14px;padding:10px 14px}
+.slider label{font-weight:800;font-size:.95rem}
+.slider input{width:100%;accent-color:var(--btn)}
+.slider .ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-weight:700}
+
+.task{background:var(--panel);border-radius:24px;padding:18px 20px;border:2px solid var(--line);display:grid;gap:14px;min-width:0}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps span.done{background:var(--good)}
+.steps span.now{background:var(--btn)}
+.say{font-size:1.08rem;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.btn{font-family:var(--display);font-weight:800;font-size:1.15rem;border:0;border-radius:14px;padding:10px 20px;background:var(--btn);color:var(--btn-ink);box-shadow:0 4px 0 var(--btn-shadow)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--btn-shadow)}
+.btn.quiet{background:transparent;color:var(--muted);box-shadow:none;border:2px solid var(--line);font-size:1rem;padding:8px 14px}
+.pick{font-family:var(--display);font-weight:800;font-size:1.15rem;border:2px solid var(--line);border-radius:14px;padding:8px 18px;background:var(--panel-2);color:var(--ink)}
+.pick.right{background:var(--good);border-color:var(--good);color:var(--panel)}
+.pick.wrong{background:var(--oops);border-color:var(--oops);color:var(--panel);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.fb{font-weight:800;min-height:1.4em}
+.fb.good{color:var(--good)} .fb.oops{color:var(--oops)}
+.answer{background:var(--panel-2);border-radius:16px;padding:12px 14px;display:grid;gap:6px}
+.answer b.y{font-family:var(--display);font-size:1.3rem;color:var(--good)}
+.eq{font-family:var(--display);font-weight:800;font-size:1.15rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;border:2px dashed}
+details{color:var(--muted)}
+details summary{cursor:pointer;font-weight:800;color:var(--ink)}
+details p{margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Supergiant Tables</h1>
+    <p class="lede">The Supergiants have 4 huge tables. Each one is the same right triangle, but nobody knows exactly how big. Each table has one <b>long side</b>, painted gold.</p>
+    <ol class="qs">
+      <li>Put a table in each corner of a square room so the free floor is a <b>square</b>. Can it be done?</li>
+      <li>Move the tables so the free floor becomes <b>two squares</b>. Can that be done?</li>
+    </ol>
+  </header>
+
+  <div class="main">
+    <section class="room-card" aria-label="The room, seen from above">
+      <svg id="room" viewBox="-14 -14 328 328" role="img" aria-label="Square room with four triangle tables"></svg>
+      <div class="slider" id="sliderBox" hidden>
+        <label for="size">Change the table shape</label>
+        <input type="range" id="size" min="70" max="230" step="2" value="110">
+        <div class="ends"><span>skinny one way</span><span>skinny the other way</span></div>
+      </div>
+    </section>
+
+    <section class="task" aria-live="polite">
+      <div class="steps" id="steps"><span></span><span></span><span></span></div>
+      <div id="task"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const S=300;
+let a=110,b=S-a;
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const svg=$("room");
+const el=(t,attrs={},parent=svg)=>{const e=document.createElementNS(NS,t);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+
+// ----- geometry -----
+const triA=i=>[
+  [[0,0],[a,0],[0,b]],
+  [[S,0],[S,a],[a,0]],
+  [[S,S],[b,S],[S,a]],
+  [[0,S],[0,b],[b,S]]
+][i];
+const shiftB=i=>[[0,a],[0,0],[-b,0],[a,-b]][i];   // every table just slides, no turning
+const cornerOf=[[0,0],[S,0],[S,S],[0,S]];
+const cornerName=["top-left","top-right","bottom-right","bottom-left"];
+
+// ----- build svg once -----
+const defs=el("defs");
+el("rect",{x:0,y:0,width:S,height:S,class:"floor"});
+for(let i=30;i<S;i+=30){el("line",{x1:i,y1:0,x2:i,y2:S,class:"tile"});el("line",{x1:0,y1:i,x2:S,y2:i,class:"tile"});}
+const freeA=el("polygon",{class:"free"});
+const freeB1=el("rect",{class:"free"});
+const freeB2=el("rect",{class:"free b2"});
+const tables=[0,1,2,3].map(i=>{
+  const g=el("g",{class:"table",tabindex:"-1"});
+  const p=el("polygon",{},g);
+  const h=el("line",{class:"hyp"},g);
+  return {g,p,h};
+});
+el("rect",{x:0,y:0,width:S,height:S,class:"wall"});
+const labA=el("text",{class:"flab"});labA.textContent="big tilted square";
+const labB1=el("text",{class:"flab"});labB1.textContent="square 1";
+const labB2=el("text",{class:"flab"});labB2.textContent="square 2";
+const spots=cornerOf.map((c,i)=>{
+  const g=el("g",{class:"spot",tabindex:"0",role:"button","aria-label":`Put a table in the ${cornerName[i]} corner`});
+  const cx=c[0]===0?28:S-28, cy=c[1]===0?28:S-28;
+  el("circle",{cx,cy,r:20},g);const t=el("text",{x:cx,y:cy},g);t.textContent="+";
+  return g;
+});
+
+let placed=[false,false,false,false], arr="A", moved=[false,true,false,false];
+let showA=false, showB=false;
+
+function draw(){
+  tables.forEach((T,i)=>{
+    const pts=triA(i);
+    T.p.setAttribute("points",pts.map(p=>p.join(",")).join(" "));
+    T.h.setAttribute("x1",pts[1][0]);T.h.setAttribute("y1",pts[1][1]);
+    T.h.setAttribute("x2",pts[2][0]);T.h.setAttribute("y2",pts[2][1]);
+    const [dx,dy]=(arr==="B"&&moved[i])?shiftB(i):[0,0];
+    T.g.style.transform=`translate(${dx}px,${dy}px)`;
+    T.g.classList.toggle("on",placed[i]);
+  });
+  freeA.setAttribute("points",`${a},0 ${S},${a} ${b},${S} 0,${b}`);
+  freeB1.setAttribute("x",0);freeB1.setAttribute("y",0);freeB1.setAttribute("width",a);freeB1.setAttribute("height",a);
+  freeB2.setAttribute("x",a);freeB2.setAttribute("y",a);freeB2.setAttribute("width",b);freeB2.setAttribute("height",b);
+  labA.setAttribute("x",S/2);labA.setAttribute("y",S/2);
+  labB1.setAttribute("x",a/2);labB1.setAttribute("y",a/2);
+  labB2.setAttribute("x",a+b/2);labB2.setAttribute("y",a+b/2);
+  [freeA,labA].forEach(e=>e.classList.toggle("on",showA));
+  [freeB1,freeB2,labB1,labB2].forEach(e=>e.classList.toggle("on",showB));
+}
+
+$("size").oninput=e=>{a=+e.target.value;b=S-a;draw();};
+
+// ----- task flow -----
+let step=0;
+function setSteps(n){[...$("steps").children].forEach((s,i)=>s.className=i<n?"done":i===n?"now":"");}
+function ask(html,opts,ans,ok,no,next){
+  $("task").innerHTML=`${html}<div class="row">${opts.map((o,i)=>`<button class="pick" data-i="${i}">${o}</button>`).join("")}</div><p class="fb" id="fb"></p>`;
+  document.querySelectorAll(".pick").forEach(btn=>btn.onclick=()=>{
+    const i=+btn.dataset.i,fb=$("fb");
+    if(i===ans){btn.classList.add("right");fb.className="fb good";fb.textContent=ok;
+      document.querySelectorAll(".pick").forEach(x=>x.disabled=true);setTimeout(next,1700);}
+    else{btn.classList.remove("wrong");void btn.offsetWidth;btn.classList.add("wrong");fb.className="fb oops";fb.textContent=no;}
+  });
+}
+
+// Part 1: place tables
+function part1(){
+  setSteps(0);
+  $("task").innerHTML=`<h2>Part 1: one square</h2>
+    <p class="say">Tap the 4 blue <b>+</b> buttons to put a table in each corner of the room.</p>
+    <p class="fb" id="cnt">Tables placed: 0 of 4</p>`;
+  spots.forEach((s,i)=>{
+    const go=()=>{placed[i]=true;s.style.display="none";draw();
+      const n=placed.filter(Boolean).length;$("cnt").textContent=`Tables placed: ${n} of 4`;
+      if(n===4)setTimeout(q1,700);};
+    s.onclick=go;s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};
+  });
+}
+function q1(){
+  ask(`<p class="say">Look at the empty floor in the middle. What shape is it?</p>`,
+    ["Triangle","Square","Circle"],1,
+    "Yes! A square. Its 4 sides are the 4 gold long sides, all the same length, and its corners are square corners.",
+    "Count its sides and look at the gold edges around it.",
+    ()=>{showA=true;draw();$("sliderBox").hidden=false;q2();});
+}
+function q2(){
+  ask(`<p class="say">The giants don't know how big the tables are. Move the slider under the room to change the tables. Is the middle <b>still</b> a square?</p>`,
+    ["Yes, always","Only sometimes"],0,
+    "Right! Whatever the table, the 4 gold sides make a square.",
+    "Move the slider and watch the green shape. Does it ever stop being a square?",
+    ()=>{step=1;answer1();});
+}
+function answer1(){
+  setSteps(1);
+  $("task").innerHTML=`<div class="answer"><b class="y">Question 1: Yes!</b>
+    <p>Put each table in a corner with its gold side facing the middle. The free floor is a <b>tilted square</b>.</p></div>
+    <div class="row"><button class="btn" id="go2">On to Part 2</button></div>`;
+  $("go2").onclick=part2;
+}
+
+// Part 2: slide tables
+function part2(){
+  showA=false;draw();
+  $("task").innerHTML=`<h2>Part 2: two squares</h2>
+    <p class="say">Let's push the tables together in pairs. Tap each glowing table to slide it. (The top-right table stays where it is.)</p>
+    <p class="fb" id="cnt">Tables moved: 0 of 3</p>`;
+  arr="B";
+  [0,2,3].forEach(i=>{
+    const g=tables[i].g;g.classList.add("glow");g.setAttribute("tabindex","0");g.setAttribute("role","button");
+    g.setAttribute("aria-label","Slide this table");
+    const go=()=>{if(moved[i])return;moved[i]=true;g.classList.remove("glow");g.setAttribute("tabindex","-1");draw();
+      const n=[0,2,3].filter(j=>moved[j]).length;$("cnt").textContent=`Tables moved: ${n} of 3`;
+      if(n===3)setTimeout(q3,1100);};
+    g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}};
+  });
+}
+function q3(){
+  ask(`<p class="say">The tables now make two rectangles. How many <b>squares</b> of free floor do you see?</p>`,
+    ["1","2","3"],1,
+    "Yes! A square in the top-left and a square in the bottom-right.",
+    "Look at the empty floor in the top-left and the bottom-right.",
+    ()=>{showB=true;draw();q4();});
+}
+function q4(){
+  ask(`<p class="say">Move the slider again. Are there still two squares?</p>`,
+    ["Yes, always","No"],0,
+    "Right! Any table works.",
+    "Slide it and watch the green and blue shapes.",
+    finale);
+}
+function finale(){
+  setSteps(3);
+  $("task").innerHTML=`<div class="answer"><b class="y">Question 2: Yes!</b>
+    <p>Put two tables together to make a rectangle, and the other two to make another rectangle. Put the rectangles in opposite corners. The free floor is <b>two squares</b>.</p></div>
+    <h2>The giant surprise</h2>
+    <p>Same room, same 4 tables. So the free floor is the <b>same amount</b> both times!</p>
+    <p class="eq"><span><span class="chip" style="border-color:var(--free);background:var(--free-fill)"></span> big tilted square</span> =
+      <span><span class="chip" style="border-color:var(--free);background:var(--free-fill)"></span> square 1</span> +
+      <span><span class="chip" style="border-color:var(--free-2);background:var(--free-2-fill)"></span> square 2</span></p>
+    <div class="row"><button class="btn" id="flip">Switch the tables</button><button class="btn quiet" id="restart">Start over</button></div>
+    <details><summary>For grown-ups</summary>
+      <p>This is a classic proof of the Pythagorean theorem. With legs <i>a</i>, <i>b</i> and hypotenuse <i>c</i>, the room has side <i>a</i>+<i>b</i>. In the first layout the free space is a square of side <i>c</i>. In the second it is two squares, of sides <i>a</i> and <i>b</i>. The room and the tables are the same, so <i>c</i>² = <i>a</i>² + <i>b</i>².</p>
+    </details>`;
+  $("flip").onclick=()=>{
+    if(arr==="B"){arr="A";showB=false;draw();setTimeout(()=>{showA=true;draw();},950);}
+    else{arr="B";showA=false;draw();setTimeout(()=>{showB=true;draw();},950);}
+  };
+  $("restart").onclick=restart;
+}
+function restart(){
+  placed=[false,false,false,false];arr="A";moved=[false,true,false,false];showA=showB=false;
+  tables.forEach(T=>{T.g.classList.remove("glow");T.g.onclick=null;T.g.onkeydown=null;T.g.setAttribute("tabindex","-1");T.g.removeAttribute("role");});
+  spots.forEach(s=>s.style.display="");
+  $("sliderBox").hidden=true;draw();part1();
+}
+
+draw();part1();
+</script>
+
+
+<!-- How-to-play help (added for the project rules) -->
+<style>
+#htp-btn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9998;
+ font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 16px;min-height:44px;border:0;border-radius:999px;
+ background:#3b5bdb;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#htp-ov{position:fixed;inset:0;z-index:9999;background:rgba(20,25,45,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#htp-ov.on{display:flex}
+#htp-box{background:#fff;color:#1d2433;max-width:520px;width:100%;max-height:85vh;overflow:auto;border-radius:18px;padding:20px 22px;
+ font:500 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#htp-box h2{margin:0 0 10px;font-size:22px} #htp-box ol{margin:0 0 14px;padding-left:22px} #htp-box li{margin:6px 0}
+#htp-close{font:700 17px system-ui,sans-serif;min-height:44px;width:100%;border:0;border-radius:12px;background:#3b5bdb;color:#fff;cursor:pointer}
+@media print{#htp-btn,#htp-ov{display:none!important}}
+</style>
+<button id="htp-btn" type="button" aria-haspopup="dialog">❓ How to play</button>
+<div id="htp-ov" role="dialog" aria-modal="true" aria-labelledby="htp-h"><div id="htp-box">
+<h2 id="htp-h">How to play Supergiant Tables</h2><ol><li>The Supergiants have 4 tables. Each one is the same right triangle with a gold long side.</li><li>Tap the 4 blue <b>+</b> buttons to put a table in each corner of the room.</li><li>Look at the free floor in the middle. What shape is it? Answer the question.</li><li>Move the <b>slider</b> under the room to change the table shape. Is the middle still a square?</li><li>Then tap each glowing table to slide it, and find out if the free floor can be <b>two squares</b>.</li></ol>
+<button id="htp-close" type="button">Got it, let's play!</button></div></div>
+<script>(function(){var o=document.getElementById('htp-ov');
+document.getElementById('htp-btn').onclick=function(){o.classList.add('on')};
+document.getElementById('htp-close').onclick=function(){o.classList.remove('on')};
+o.onclick=function(e){if(e.target===o)o.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')o.classList.remove('on')});})();</script>
+</body></html>
